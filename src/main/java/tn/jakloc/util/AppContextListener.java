@@ -6,15 +6,18 @@ import jakarta.servlet.annotation.WebListener;
 import tn.jakloc.dao.Database;
 import tn.jakloc.dao.InMemoryUserRepository;
 import tn.jakloc.dao.InMemoryVehicleRepository;
+import tn.jakloc.dao.JdbcReservationRepository;
 import tn.jakloc.dao.JdbcUserRepository;
 import tn.jakloc.dao.JdbcVehicleRepository;
 import tn.jakloc.dao.VehicleSeeder;
+import tn.jakloc.dao.interfaces.ReservationRepository;
 import tn.jakloc.dao.interfaces.UserRepository;
 import tn.jakloc.dao.interfaces.VehicleRepository;
 import tn.jakloc.exception.DuplicateEmailException;
 import tn.jakloc.model.Role;
 import tn.jakloc.model.User;
 import tn.jakloc.service.AuthService;
+import tn.jakloc.service.ReservationService;
 import tn.jakloc.service.VehicleService;
 
 import java.time.LocalDateTime;
@@ -48,13 +51,22 @@ public class AppContextListener implements ServletContextListener {
             userRepository.findAll();
             vehicleRepository.findAll();
         } catch (RuntimeException ex) {
+            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
             event.getServletContext().log(
                     "MySQL is not available, JakLoc will use in-memory storage for this run. "
-                    + "Run database/jakloc.sql and check JAKLOC_DB_URL, JAKLOC_DB_USER and "
-                    + "JAKLOC_DB_PASSWORD. Cause: " + ex.getMessage());
+                    + "Root cause: " + cause.getClass().getName() + ": " + cause.getMessage());
             userRepository = new InMemoryUserRepository();
             vehicleRepository = new InMemoryVehicleRepository();
             persistent = false;
+        }
+
+        ReservationRepository reservationRepository;
+        try {
+            reservationRepository = new JdbcReservationRepository();
+            reservationRepository.findAll();
+        } catch (RuntimeException ex) {
+            event.getServletContext().log("Reservations table not available: " + ex.getMessage());
+            reservationRepository = null;
         }
 
         AuthService authService = new AuthService(userRepository);
@@ -67,6 +79,12 @@ public class AppContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(AppConstants.AUTH_SERVICE, authService);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_REPOSITORY, vehicleRepository);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_SERVICE, vehicleService);
+
+        if (reservationRepository != null) {
+            ReservationService reservationService = new ReservationService(reservationRepository, vehicleRepository);
+            event.getServletContext().setAttribute(AppConstants.RESERVATION_REPOSITORY, reservationRepository);
+            event.getServletContext().setAttribute(AppConstants.RESERVATION_SERVICE, reservationService);
+        }
         event.getServletContext().log(persistent
                 ? "JakLoc started: MySQL persistence is active."
                 : "JakLoc started: in-memory storage is active.");

@@ -68,7 +68,7 @@
                 <c:choose>
                     <c:when test="${vehicle.available}">
                         <a class="btn btn-primary"
-                           href="${ctx}/client/bookings?vehicleId=${vehicle.id}">Start booking</a>
+                           href="${ctx}/client/booking?vehicleId=${vehicle.id}">Start booking</a>
                     </c:when>
                     <c:otherwise>
                         <button class="btn btn-primary" type="button" disabled>Currently unavailable</button>
@@ -305,7 +305,7 @@
                 <c:choose>
                     <c:when test="${vehicle.available}">
                         <a class="btn btn-primary"
-                           href="${ctx}/client/bookings?vehicleId=${vehicle.id}">Start booking</a>
+                           href="${ctx}/client/booking?vehicleId=${vehicle.id}">Start booking</a>
                     </c:when>
                     <c:otherwise>
                         <button class="btn btn-primary" type="button" disabled>Currently unavailable</button>

@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <!DOCTYPE html>
 <html lang="en">
@@ -27,15 +28,15 @@
     </a>
     <nav class="ac-nav" aria-label="Administration">
       <a class="ac-nav-item is-active" href="${ctx}/admin/dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
-      <span class="ac-nav-item is-disabled" title="Reserved for the vehicle module"><span class="material-symbols-outlined">car_rental</span>Vehicle Registry<em class="ac-soon">soon</em></span>
-      <span class="ac-nav-item is-disabled" title="Reserved for the vehicle module"><span class="material-symbols-outlined">calendar_month</span>Reservations<em class="ac-soon">soon</em></span>
+      <span class="ac-nav-item is-disabled" title="Coming soon"><span class="material-symbols-outlined">car_rental</span>Vehicle Registry<em class="ac-soon">soon</em></span>
+      <span class="ac-nav-item is-disabled" title="Coming soon"><span class="material-symbols-outlined">calendar_month</span>Reservations<em class="ac-soon">soon</em></span>
     </nav>
   </aside>
 
   <div class="ac-main">
 
     <header class="topbar">
-      <h1 class="ac-title">Admin DashBoard - Requests &amp; Validation</h1>
+      <h1 class="ac-title">Rental Requests &amp; Validation</h1>
       <div class="topbar-actions">
         <div class="user-chip">
           <span class="avatar" aria-hidden="true"><c:out value="${fn:substring(sessionScope.authenticatedUser.fullName, 0, 1)}" /></span>
@@ -51,69 +52,92 @@
     </header>
 
     <section class="ac-stats" aria-label="Queue summary">
-      <div class="ac-stat ac-stat-pending"><span class="ac-stat-num"><c:out value="${stats.pending}" /></span><span class="ac-stat-label">Pending Approvals</span></div>
-      <div class="ac-stat ac-stat-validated"><span class="ac-stat-num"><c:out value="${stats.validated}" /></span><span class="ac-stat-label">Validated &amp; Active</span></div>
-      <div class="ac-stat ac-stat-flagged"><span class="ac-stat-num"><c:out value="${stats.flagged}" /></span><span class="ac-stat-label">Flagged</span></div>
+      <div class="ac-stat ac-stat-pending">
+        <span class="ac-stat-num"><c:out value="${stats.pending}" /></span>
+        <span class="ac-stat-label">Pending</span>
+      </div>
+      <div class="ac-stat ac-stat-validated">
+        <span class="ac-stat-num"><c:out value="${stats.confirmed}" /></span>
+        <span class="ac-stat-label">Confirmed</span>
+      </div>
+      <div class="ac-stat ac-stat-flagged">
+        <span class="ac-stat-num"><c:out value="${stats.rejected}" /></span>
+        <span class="ac-stat-label">Rejected</span>
+      </div>
     </section>
 
     <div class="ac-filters" role="tablist" aria-label="Filter requests">
-      <button type="button" class="ac-pill ${activeFilter eq 'all' ? 'is-active' : ''}" data-filter="all">All (<c:out value="${stats.total}" />)</button>
-      <button type="button" class="ac-pill ${activeFilter eq 'pending' ? 'is-active' : ''}" data-filter="pending">Pending (<c:out value="${stats.pending}" />)</button>
-      <button type="button" class="ac-pill ${activeFilter eq 'validated' ? 'is-active' : ''}" data-filter="validated">Validated (<c:out value="${stats.validated}" />)</button>
-      <button type="button" class="ac-pill ${activeFilter eq 'flagged' ? 'is-active' : ''}" data-filter="flagged">Flagged (<c:out value="${stats.flagged}" />)</button>
+      <a class="ac-pill ${activeFilter eq 'all'       ? 'is-active' : ''}" href="${ctx}/admin/dashboard?filter=all">All (<c:out value="${stats.total}" />)</a>
+      <a class="ac-pill ${activeFilter eq 'pending'   ? 'is-active' : ''}" href="${ctx}/admin/dashboard?filter=pending">Pending (<c:out value="${stats.pending}" />)</a>
+      <a class="ac-pill ${activeFilter eq 'confirmed' ? 'is-active' : ''}" href="${ctx}/admin/dashboard?filter=confirmed">Confirmed (<c:out value="${stats.confirmed}" />)</a>
+      <a class="ac-pill ${activeFilter eq 'rejected'  ? 'is-active' : ''}" href="${ctx}/admin/dashboard?filter=rejected">Rejected (<c:out value="${stats.rejected}" />)</a>
     </div>
 
     <section class="ac-grid" aria-label="Rental requests">
       <c:choose>
-        <c:when test="${empty requests}">
+        <c:when test="${empty reservations}">
           <div class="ac-empty">
             <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
-            <h2>No pending approvals</h2>
-            <p>Rental requests will appear here once the vehicle and reservation modules are connected.</p>
+            <h2>No requests</h2>
+            <p>Rental requests will appear here once clients submit bookings.</p>
           </div>
         </c:when>
         <c:otherwise>
-          <c:forEach var="row" items="${requests}">
-            <article class="ac-card" data-bucket="${fn:escapeXml(row.statusState)}">
+          <c:forEach var="r" items="${reservations}">
+            <article class="ac-card">
               <div class="ac-card-head">
-                <span class="ac-avatar" aria-hidden="true"><c:out value="${row.initials}" /></span>
+                <span class="ac-avatar" aria-hidden="true"><c:out value="${r.initials}" /></span>
                 <div class="ac-id">
-                  <p class="ac-name"><c:out value="${row.name}" /></p>
+                  <p class="ac-name"><c:out value="${r.clientName}" /></p>
+                  <small><c:out value="${r.clientEmail}" /></small>
                 </div>
-                <span class="ac-status" data-tone="${fn:escapeXml(row.statusState)}"><c:out value="${row.statusLabel}" /></span>
+                <span class="ac-status"
+                      data-tone="${r.status eq 'CONFIRMED' ? 'validated' : r.status eq 'REJECTED' ? 'flagged' : 'pending'}">
+                  <c:out value="${r.status}" />
+                </span>
               </div>
 
               <hr class="ac-divider">
 
               <div class="ac-vehicle">
-                <p class="ac-vehicle-name"><c:out value="${row.vehicle}" /></p>
-                <p class="ac-vehicle-meta"><c:out value="${row.vehicleMeta}" /></p>
+                <p class="ac-vehicle-name"><c:out value="${r.vehicleName}" /></p>
               </div>
 
               <div class="ac-terms">
-                <span class="ac-term"><span class="material-symbols-outlined">calendar_month</span><c:out value="${row.dateRange}" /> (<c:out value="${row.days}" />)</span>
-                <span class="ac-price"><c:out value="${row.price}" /> <small>total</small></span>
-                <span class="ac-hold" data-tone="${fn:escapeXml(row.holdState)}"><span class="material-symbols-outlined">lock</span><c:out value="${row.holdLabel}" /></span>
+                <span class="ac-term">
+                  <span class="material-symbols-outlined">calendar_month</span>
+                  <c:out value="${r.startDate}" /> &rarr; <c:out value="${r.endDate}" />
+                  (<c:out value="${r.days}" /> days)
+                </span>
+                <span class="ac-price">
+                  TND <fmt:formatNumber value="${r.totalPrice}" minFractionDigits="0" maxFractionDigits="0" />
+                  <small>total</small>
+                </span>
               </div>
 
-              <ul class="ac-docs">
-                <c:forEach var="doc" items="${row.docs}">
-                  <li class="ac-doc" data-tone="${fn:escapeXml(doc.state)}"><span class="ac-doc-label"><c:out value="${doc.label}" />:</span> <c:out value="${doc.value}" /></li>
-                </c:forEach>
-              </ul>
-
-              <div class="ac-actions">
-                <c:forEach var="act" items="${row.actions}">
-                  <button type="button" class="btn" data-kind="${fn:escapeXml(act.kind)}"><span class="material-symbols-outlined"><c:out value="${act.icon}" /></span><c:out value="${act.label}" /></button>
-                </c:forEach>
-              </div>
+              <c:if test="${r.status eq 'PENDING'}">
+                <div class="ac-actions">
+                  <form method="post" action="${ctx}/admin/reservations/action" style="display:inline">
+                    <input type="hidden" name="id" value="${r.id}">
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn" data-kind="primary">
+                      <span class="material-symbols-outlined">check</span>Approve
+                    </button>
+                  </form>
+                  <form method="post" action="${ctx}/admin/reservations/action" style="display:inline">
+                    <input type="hidden" name="id" value="${r.id}">
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn" data-kind="danger">
+                      <span class="material-symbols-outlined">block</span>Reject
+                    </button>
+                  </form>
+                </div>
+              </c:if>
             </article>
           </c:forEach>
         </c:otherwise>
       </c:choose>
     </section>
-
-    <p class="ac-note">Sample data &mdash; wired to the vehicle and reservation modules when they land.</p>
 
   </div>
 </div>

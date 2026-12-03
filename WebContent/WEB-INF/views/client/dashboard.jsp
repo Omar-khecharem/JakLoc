@@ -135,7 +135,7 @@
                 </span>
                 <span class="quick-card__copy">
                     <strong>Your profile</strong>
-                    <small>Review the account linked to this session.</small>
+                    <small>Update your details and password.</small>
                 </span>
                 <span class="quick-card__arrow" aria-hidden="true">&rarr;</span>
             </a>

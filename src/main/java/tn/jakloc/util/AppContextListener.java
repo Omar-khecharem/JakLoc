@@ -4,17 +4,25 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import tn.jakloc.dao.Database;
+import tn.jakloc.dao.InMemoryBookingRepository;
+import tn.jakloc.dao.InMemoryFavoriteRepository;
 import tn.jakloc.dao.InMemoryUserRepository;
 import tn.jakloc.dao.InMemoryVehicleRepository;
+import tn.jakloc.dao.JdbcBookingRepository;
+import tn.jakloc.dao.JdbcFavoriteRepository;
 import tn.jakloc.dao.JdbcUserRepository;
 import tn.jakloc.dao.JdbcVehicleRepository;
 import tn.jakloc.dao.VehicleSeeder;
+import tn.jakloc.dao.interfaces.BookingRepository;
+import tn.jakloc.dao.interfaces.FavoriteRepository;
 import tn.jakloc.dao.interfaces.UserRepository;
 import tn.jakloc.dao.interfaces.VehicleRepository;
 import tn.jakloc.exception.DuplicateEmailException;
 import tn.jakloc.model.Role;
 import tn.jakloc.model.User;
 import tn.jakloc.service.AuthService;
+import tn.jakloc.service.BookingService;
+import tn.jakloc.service.FavoriteService;
 import tn.jakloc.service.VehicleService;
 
 import java.time.LocalDateTime;
@@ -60,6 +68,42 @@ public class AppContextListener implements ServletContextListener {
         AuthService authService = new AuthService(userRepository);
         VehicleService vehicleService = new VehicleService(vehicleRepository);
 
+        BookingRepository bookingRepository;
+        if (persistent) {
+            try {
+                bookingRepository = new JdbcBookingRepository();
+                // Touch the bookings table so a missing schema is reported clearly.
+                bookingRepository.findByUserId(0L);
+            } catch (RuntimeException ex) {
+                event.getServletContext().log(
+                        "The bookings table is not available, bookings will use in-memory storage. "
+                        + "Run database/jakloc.sql to create it. Cause: " + ex.getMessage());
+                bookingRepository = new InMemoryBookingRepository();
+            }
+        } else {
+            bookingRepository = new InMemoryBookingRepository();
+        }
+
+        BookingService bookingService = new BookingService(bookingRepository, vehicleRepository);
+
+        FavoriteRepository favoriteRepository;
+        if (persistent) {
+            try {
+                favoriteRepository = new JdbcFavoriteRepository();
+                // Touch the favorites table so a missing schema is reported clearly.
+                favoriteRepository.findByUserId(0L);
+            } catch (RuntimeException ex) {
+                event.getServletContext().log(
+                        "The favorites table is not available, favorites will use in-memory "
+                        + "storage. Run database/jakloc.sql to create it. Cause: " + ex.getMessage());
+                favoriteRepository = new InMemoryFavoriteRepository();
+            }
+        } else {
+            favoriteRepository = new InMemoryFavoriteRepository();
+        }
+
+        FavoriteService favoriteService = new FavoriteService(favoriteRepository, vehicleRepository);
+
         seedDemoAccounts(userRepository);
         VehicleSeeder.seed(vehicleRepository);
 
@@ -67,6 +111,10 @@ public class AppContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(AppConstants.AUTH_SERVICE, authService);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_REPOSITORY, vehicleRepository);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_SERVICE, vehicleService);
+        event.getServletContext().setAttribute(AppConstants.BOOKING_REPOSITORY, bookingRepository);
+        event.getServletContext().setAttribute(AppConstants.BOOKING_SERVICE, bookingService);
+        event.getServletContext().setAttribute(AppConstants.FAVORITE_REPOSITORY, favoriteRepository);
+        event.getServletContext().setAttribute(AppConstants.FAVORITE_SERVICE, favoriteService);
         event.getServletContext().log(persistent
                 ? "JakLoc started: MySQL persistence is active."
                 : "JakLoc started: in-memory storage is active.");

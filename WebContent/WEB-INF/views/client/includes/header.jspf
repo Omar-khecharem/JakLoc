@@ -7,7 +7,9 @@
 
         <!-- Brand -->
         <a class="brand" href="${ctx}/client/dashboard">
-            <span class="brand-mark" aria-hidden="true">J</span>
+            <span class="brand-mark brand-mark--logo" aria-hidden="true">
+                <img src="${ctx}/assets/images/logo-jakloc.png" alt="" width="40" height="40">
+            </span>
             <span class="brand-name">JakLoc</span>
         </a>
 

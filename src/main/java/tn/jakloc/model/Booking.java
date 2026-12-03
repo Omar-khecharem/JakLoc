@@ -1,0 +1,149 @@
+package tn.jakloc.model;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
+
+/**
+ * A client reservation for one vehicle over a rental period.
+ *
+ * <p>{@code vehicle} is a display-only reference filled by the service; only
+ * {@code vehicleId} is persisted.</p>
+ */
+public class Booking implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private static final DateTimeFormatter DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+
+    private long id;
+    private long userId;
+    private long vehicleId;
+    private Vehicle vehicle;
+    private LocalDate pickupDate;
+    private LocalDate returnDate;
+    private BigDecimal dailyRate;
+    private BigDecimal totalAmount;
+    private String pickupLocation;
+    private BookingStatus status;
+    private LocalDateTime createdAt;
+
+    public Booking() {
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+
+    public long getVehicleId() {
+        return vehicleId;
+    }
+
+    public void setVehicleId(long vehicleId) {
+        this.vehicleId = vehicleId;
+    }
+
+    public Vehicle getVehicle() {
+        return vehicle;
+    }
+
+    public void setVehicle(Vehicle vehicle) {
+        this.vehicle = vehicle;
+    }
+
+    public LocalDate getPickupDate() {
+        return pickupDate;
+    }
+
+    public void setPickupDate(LocalDate pickupDate) {
+        this.pickupDate = pickupDate;
+    }
+
+    public LocalDate getReturnDate() {
+        return returnDate;
+    }
+
+    public void setReturnDate(LocalDate returnDate) {
+        this.returnDate = returnDate;
+    }
+
+    public BigDecimal getDailyRate() {
+        return dailyRate;
+    }
+
+    public void setDailyRate(BigDecimal dailyRate) {
+        this.dailyRate = dailyRate;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public String getPickupLocation() {
+        return pickupLocation;
+    }
+
+    public void setPickupLocation(String pickupLocation) {
+        this.pickupLocation = pickupLocation;
+    }
+
+    public BookingStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(BookingStatus status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public int getDurationDays() {
+        if (pickupDate == null || returnDate == null) {
+            return 0;
+        }
+        long days = ChronoUnit.DAYS.between(pickupDate, returnDate);
+        return days > 0 ? (int) days : 0;
+    }
+
+    public String getPickupDateLabel() {
+        return pickupDate == null ? "" : DATE_FORMAT.format(pickupDate);
+    }
+
+    public String getReturnDateLabel() {
+        return returnDate == null ? "" : DATE_FORMAT.format(returnDate);
+    }
+
+    public String getVehicleDisplayName() {
+        if (vehicle != null) {
+            return vehicle.getDisplayName();
+        }
+        return "Vehicle #" + vehicleId;
+    }
+}

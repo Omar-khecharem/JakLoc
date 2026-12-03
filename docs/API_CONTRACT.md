@@ -1,7 +1,7 @@
 # JakLoc API Contract
 
-Version: 1.2
-Scope: shared foundation, authentication and client vehicle catalogue
+Version: 1.5
+Scope: shared foundation, authentication, client vehicle catalogue, bookings, favorites and profile editing
 Owners: Omar (authentication), Moomen (vehicles), shared foundation by both
 
 This document is the agreement between the two modules. Change it before
@@ -91,6 +91,44 @@ public enum VehicleStatus {
 Enums expose user-facing `label` values and CSS helpers where needed. Filter
 query parameters use the enum constant names (`SUV`, `AUTOMATIC`, `ELECTRIC`).
 
+### 1.5 `tn.jakloc.model.Booking`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `long` | Assigned by the repository; `0` means unsaved |
+| `userId` | `long` | Owner of the booking |
+| `vehicleId` | `long` | Reserved vehicle id |
+| `vehicle` | `Vehicle` | Display-only reference filled by `BookingService` |
+| `pickupDate` | `java.time.LocalDate` | First rental day, never in the past |
+| `returnDate` | `java.time.LocalDate` | Must be after `pickupDate` |
+| `dailyRate` | `java.math.BigDecimal` | Rate snapshot at booking time |
+| `totalAmount` | `java.math.BigDecimal` | `dailyRate * durationDays` |
+| `pickupLocation` | `String` | Location snapshot at booking time |
+| `status` | `BookingStatus` | `PENDING`, `CONFIRMED`, `ACTIVE`, `COMPLETED`, `CANCELLED` |
+| `createdAt` | `java.time.LocalDateTime` | Request timestamp |
+
+Rules:
+
+- New bookings start as `PENDING`; only `PENDING` and `CONFIRMED` can be
+  cancelled by the client.
+- `durationDays` is the number of nights between pickup and return.
+- Only `vehicleId` is persisted. JSPs must handle a missing `vehicle` reference.
+
+### 1.6 `tn.jakloc.model.Favorite`
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `long` | Assigned by the repository; `0` means unsaved |
+| `userId` | `long` | Owner of the favorite |
+| `vehicleId` | `long` | Saved vehicle id |
+| `createdAt` | `java.time.LocalDateTime` | Save timestamp |
+
+Rules:
+
+- A user can save a vehicle only once; `(userId, vehicleId)` is unique.
+- Favorite rows reference a vehicle by id. `FavoriteService` resolves the
+  vehicle for display and skips deleted vehicles.
+
 ## 2. Persistence contract
 
 ### 2.1 `tn.jakloc.dao.interfaces.UserRepository`
@@ -130,6 +168,43 @@ Agreements:
   the single shared database configuration.
 - Servlets and JSPs must use `VehicleService`, not the repository directly.
 
+### 2.3 `tn.jakloc.dao.interfaces.BookingRepository`
+
+```java
+List<Booking> findByUserId(long userId);
+List<Booking> findByVehicleId(long vehicleId);
+Optional<Booking> findById(long id);
+Booking save(Booking booking);
+```
+
+Agreements:
+
+- `findByUserId` returns the user's bookings newest first.
+- `findByVehicleId` is used by the overlap check, not by views.
+- `save` assigns an id when `booking.getId() == 0`.
+- The implementations are `InMemoryBookingRepository` and
+  `JdbcBookingRepository` (table `bookings`).
+- Servlets and JSPs must use `BookingService`, not the repository directly.
+
+### 2.4 `tn.jakloc.dao.interfaces.FavoriteRepository`
+
+```java
+List<Favorite> findByUserId(long userId);
+Optional<Favorite> findByUserAndVehicle(long userId, long vehicleId);
+boolean exists(long userId, long vehicleId);
+Favorite save(Favorite favorite);
+void delete(long userId, long vehicleId);
+```
+
+Agreements:
+
+- `findByUserId` returns the user's favorites newest first.
+- `save` is idempotent for an existing `(user, vehicle)` pair.
+- `delete` removes the pair when present and is a no-op otherwise.
+- The implementations are `InMemoryFavoriteRepository` and
+  `JdbcFavoriteRepository` (table `favorites`).
+- Servlets and JSPs must use `FavoriteService`, not the repository directly.
+
 ## 3. Authentication service
 
 ### 3.1 `tn.jakloc.service.AuthService`
@@ -141,6 +216,11 @@ public User register(String fullName, String email, String phone, String rawPass
         throws DuplicateEmailException
 
 public Optional<User> authenticate(String email, String rawPassword)
+
+public User updateProfile(User user, String fullName, String email, String phone)
+        throws DuplicateEmailException
+
+public boolean changePassword(User user, String currentPassword, String newPassword)
 ```
 
 Agreements:
@@ -150,6 +230,11 @@ Agreements:
 - `register` normalizes the email before checking duplicates.
 - `authenticate` returns an empty `Optional` for an unknown email or a wrong
   password.
+- `updateProfile` normalizes the new email, rejects another account's email with
+  `DuplicateEmailException`, and updates the passed session `User` in place.
+- `updateProfile` restores the previous values if persistence fails.
+- `changePassword` verifies the current password with BCrypt and returns
+  `false` when it does not match; the caller shows a field error.
 - Callers must show one generic login failure message, not distinguish the two
   cases.
 
@@ -192,6 +277,50 @@ Agreements:
   lowest daily rate.
 - Featured vehicles are available only and respect the requested limit.
 
+### 3.4 `tn.jakloc.service.BookingService`
+
+```java
+public BookingService(BookingRepository bookingRepository, VehicleRepository vehicleRepository)
+
+public List<Booking> listForUser(long userId)
+public Optional<Booking> findForUser(long userId, long bookingId)
+public Booking create(long userId, long vehicleId, LocalDate pickupDate, LocalDate returnDate)
+        throws BookingException
+public Booking cancel(long userId, long bookingId) throws BookingException
+public BigDecimal estimateTotal(Vehicle vehicle, LocalDate pickupDate, LocalDate returnDate)
+```
+
+Agreements:
+
+- `create` rejects past pickup dates, non-positive durations, periods longer
+  than 90 days, unavailable vehicles and overlapping bookings.
+- `create` snapshots the daily rate, pickup location and computes the total.
+- New bookings are `PENDING`.
+- `cancel` only works on the caller's own `PENDING` or `CONFIRMED` bookings.
+- `BookingException` messages are user-safe and displayed on the bookings page.
+- `listForUser` attaches the current `Vehicle` for display.
+
+### 3.5 `tn.jakloc.service.FavoriteService`
+
+```java
+public FavoriteService(FavoriteRepository favoriteRepository, VehicleRepository vehicleRepository)
+
+public List<Vehicle> listForUser(long userId)
+public Set<Long> vehicleIdsForUser(long userId)
+public boolean isFavorite(long userId, long vehicleId)
+public boolean add(long userId, long vehicleId)
+public boolean remove(long userId, long vehicleId)
+```
+
+Agreements:
+
+- `add` is idempotent and ignores invalid or deleted vehicle ids.
+- `remove` returns whether a favorite was actually deleted.
+- `vehicleIdsForUser` lets catalogue, dashboard and details pages mark saved
+  vehicles without a query per card.
+- `listForUser` returns the favorite vehicles newest first and skips deleted
+  vehicles.
+
 ## 4. Session contract
 
 | Attribute | Constant | Type |
@@ -227,6 +356,10 @@ static String dashboardPath(User user)
 | `userRepository` | `AppConstants.USER_REPOSITORY` | `UserRepository` |
 | `vehicleService` | `AppConstants.VEHICLE_SERVICE` | `VehicleService` |
 | `vehicleRepository` | `AppConstants.VEHICLE_REPOSITORY` | `VehicleRepository` |
+| `bookingService` | `AppConstants.BOOKING_SERVICE` | `BookingService` |
+| `bookingRepository` | `AppConstants.BOOKING_REPOSITORY` | `BookingRepository` |
+| `favoriteService` | `AppConstants.FAVORITE_SERVICE` | `FavoriteService` |
+| `favoriteRepository` | `AppConstants.FAVORITE_REPOSITORY` | `FavoriteRepository` |
 
 These are created once in `AppContextListener`. Do not create additional
 application-wide instances. `VehicleSeeder` populates the in-memory vehicle
@@ -244,9 +377,12 @@ repository only when it is empty.
 | POST | `/logout` | authenticated | `LogoutServlet` | redirect `/login?logout=1` |
 | GET | `/client/dashboard` | CLIENT | `ClientDashboardServlet` | `client/dashboard.jsp` |
 | GET | `/client/vehicles` | CLIENT | `VehicleCatalogServlet` | `client/vehicles/list.jsp` |
-| GET | `/client/bookings` | CLIENT | `MyBookingsServlet` | `client/bookings/list.jsp` (placeholder) |
-| GET | `/client/favorites` | CLIENT | `FavoritesServlet` | `client/favorites/list.jsp` (placeholder) |
-| GET | `/client/profile` | CLIENT | `ClientProfileServlet` | `client/profile.jsp` (read-only) |
+| GET | `/client/bookings` | CLIENT | `MyBookingsServlet` | `client/bookings/list.jsp` |
+| POST | `/client/bookings` | CLIENT | `MyBookingsServlet` | create/cancel, then redirect |
+| GET | `/client/favorites` | CLIENT | `FavoritesServlet` | `client/favorites/list.jsp` |
+| POST | `/client/favorites` | CLIENT | `FavoritesServlet` | add/remove, then redirect |
+| GET | `/client/profile` | CLIENT | `ClientProfileServlet` | `client/profile.jsp` |
+| POST | `/client/profile` | CLIENT | `ClientProfileServlet` | update profile/password, then redirect |
 | GET | `/admin/dashboard` | ADMIN | `AdminDashboardServlet` | `admin/dashboard.jsp` |
 
 Views live under `WEB-INF/views/` and are reached only by forward, never by a
@@ -354,6 +490,13 @@ Reusable classes:
   `.empty-state`.
 - Client dashboard: `.client-hero`, `.client-stats`, `.client-stat`,
   `.client-quick-grid`, `.quick-card`.
+- Client bookings: `.booking-panel`, `.booking-form-card`, `.booking-list`,
+  `.booking-card`, `.booking-status--*`, `.booking-estimate`.
+- Client favorites: `.favorites-list`, `.vehicle-card__favorite`,
+  `.favorite-toggle`, `.vehicle-detail-favorite`.
+- Client profile: `.profile-layout`, `.profile-main`, `.profile-card`,
+  `.profile-form`, `.profile-form__row`, `.profile-form__actions`,
+  `.profile-aside`, `.profile-alerts`.
 
 Client JSP layout fragments live in
 `WEB-INF/views/client/includes/`:
@@ -403,3 +546,6 @@ JSP rules:
 | 1.0 | Initial milestone | Shared User model, repository contract, AuthService, session contract, routes, filter rules, UI conventions |
 | 1.1 | Client foundation | Client layout fragments, navigation, client CSS and protected placeholder routes for vehicles, bookings, favorites and profile |
 | 1.2 | Client catalogue | Canonical `Vehicle` model, enums, `VehicleFilter`, in-memory vehicle repository and seeder, `VehicleService`, filtered/sorted catalogue, featured dashboard vehicles, `vehicle-card.jspf` and `client.js` |
+| 1.3 | Client bookings | `Booking` model and `BookingStatus`, `BookingRepository` (in-memory + JDBC), `BookingService`, booking creation/cancellation on `/client/bookings`, `bookings` table, booking UI and estimate script |
+| 1.4 | Client favorites | `Favorite` model, `FavoriteRepository` (in-memory + JDBC), `FavoriteService`, add/remove on `/client/favorites`, `favorites` table, heart toggles on cards/details, favorites page |
+| 1.5 | Client profile | Editable personal information and password on `GET/POST /client/profile`, `AuthService.updateProfile` and `changePassword`, profile form styles and validation |

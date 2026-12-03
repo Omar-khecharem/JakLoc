@@ -169,6 +169,33 @@ Only POST is implemented. A GET request to `/logout` receives 405 from the
 container. Private responses are marked `no-store`, so the browser Back button
 does not render a cached dashboard after logout.
 
+### 5.5 Profile updates
+
+```
+GET /client/profile
+  -> AuthenticationFilter (CLIENT)
+  -> ClientProfileServlet
+       - forward to client/profile.jsp with the session user
+
+POST /client/profile (action=profile)
+  -> validate full name, email and phone
+  -> AuthService.updateProfile(user, ...)
+       - normalize email and reject another account's address
+       - update the session User instance in place
+       - repository.save(user); restore old values on failure
+  -> redirect to /client/profile?updated=1
+
+POST /client/profile (action=password)
+  -> validate current/new/confirmation fields
+  -> AuthService.changePassword(user, current, new)
+       - BCrypt-check the current password
+       - hash the new password and save the user
+  -> redirect to /client/profile?passwordUpdated=1
+```
+
+Because the session stores the same `User` instance, updating it in place makes
+the header and dashboard show the new name without a re-login.
+
 ## 6. Route protection matrix
 
 | Path | Anonymous | CLIENT | ADMIN |
@@ -252,12 +279,13 @@ Not implemented yet (acceptable for this milestone, document before release):
 - `base.css` contains design tokens and shared components.
 - `auth.css` contains the split-screen authentication layout.
 - `dashboard.css` contains the shared dashboard shell.
-- `client.css` contains the client header, dashboard, catalogue and vehicle
-  cards.
+- `client.css` contains the client header, dashboard, catalogue, vehicle cards,
+  booking panels and profile forms.
 - `auth.js` contains only two behaviors: password visibility and live
   password-match feedback.
-- `client.js` auto-submits catalogue filters and shows a loading label. The
-  search form remains usable without JavaScript.
+- `client.js` auto-submits catalogue filters, shows a loading label, updates the
+  booking estimate and asks for confirmation before a cancellation. Both forms
+  remain usable without JavaScript.
 - Login and register pages use a dark editorial brand panel and a white auth
   card, following `DESIGN.md` (warm cream, charcoal, amber gold, Plus Jakarta
   Sans, pill buttons, diffused shadows).
@@ -276,8 +304,9 @@ Not implemented yet (acceptable for this milestone, document before release):
   improvement.
 - Vehicle data is demo seed data, not admin-managed production data.
 - The admin dashboard is a protected placeholder, not a feature.
-- Vehicle details, reservations, cancellation, favorites, payments and profile
-  editing are not implemented.
+- Booking confirmation, returns and payments are not implemented. Clients can
+  create, list and cancel their own bookings, save or remove vehicles from their
+  favorites, and update their profile details and password.
 - No automated tests are included yet; verification is manual (see README).
 - The local Eclipse configuration references Tomcat 10.1; TomEE 10 must be added
   as a runtime in Eclipse before running on TomEE.

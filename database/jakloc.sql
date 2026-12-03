@@ -37,6 +37,37 @@ CREATE TABLE IF NOT EXISTS vehicles (
     KEY idx_vehicles_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS bookings (
+    id              BIGINT        NOT NULL AUTO_INCREMENT,
+    user_id         BIGINT        NOT NULL,
+    vehicle_id      BIGINT        NOT NULL,
+    pickup_date     DATE          NOT NULL,
+    return_date     DATE          NOT NULL,
+    daily_rate      DECIMAL(10,2) NOT NULL,
+    total_amount    DECIMAL(12,2) NOT NULL,
+    pickup_location VARCHAR(120)  NOT NULL DEFAULT '',
+    status          VARCHAR(20)   NOT NULL DEFAULT 'PENDING',
+    created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_bookings_user (user_id),
+    KEY idx_bookings_vehicle (vehicle_id),
+    KEY idx_bookings_status (status),
+    CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_bookings_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS favorites (
+    id         BIGINT   NOT NULL AUTO_INCREMENT,
+    user_id    BIGINT   NOT NULL,
+    vehicle_id BIGINT   NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_favorites_user_vehicle (user_id, vehicle_id),
+    KEY idx_favorites_user (user_id),
+    CONSTRAINT fk_favorites_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_favorites_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT IGNORE INTO users (id, full_name, email, password_hash, phone, role, created_at) VALUES
 (1, 'JakLoc Administrator', 'admin@jakloc.tn', '$2a$12$xF7pip2MsIPn97aROSYeUOtPHPKSmP0NbUixACDysD5n8qjCI/aXa', '+216 000 000 000', 'ADMIN', NOW()),
 (2, 'Demo Client', 'client@jakloc.tn', '$2a$12$0cG41oAePmW8MQEreLnF0Ojzyk.QyoHHqga/RITfjPiWJWDx/BAgC', '+216 200 000 000', 'CLIENT', NOW());

@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create account &middot; JakLoc</title>
-    <link rel="icon" type="image/svg+xml" href="${ctx}/assets/images/favicon.svg">
+    <link rel="icon" type="image/png" href="${ctx}/assets/images/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,7 +20,9 @@
 
     <section class="brand-panel" aria-label="About JakLoc">
         <a class="brand" href="${ctx}/login">
-            <span class="brand-mark" aria-hidden="true">J</span>
+            <span class="brand-mark brand-mark--logo" aria-hidden="true">
+                <img src="${ctx}/assets/images/logo-jakloc.png" alt="" width="40" height="40">
+            </span>
             <span class="brand-name">JakLoc</span>
         </a>
 

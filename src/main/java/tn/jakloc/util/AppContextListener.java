@@ -56,13 +56,22 @@ public class AppContextListener implements ServletContextListener {
             userRepository.findAll();
             vehicleRepository.findAll();
         } catch (RuntimeException ex) {
+            Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
             event.getServletContext().log(
                     "MySQL is not available, JakLoc will use in-memory storage for this run. "
-                    + "Run database/jakloc.sql and check JAKLOC_DB_URL, JAKLOC_DB_USER and "
-                    + "JAKLOC_DB_PASSWORD. Cause: " + ex.getMessage());
+                    + "Root cause: " + cause.getClass().getName() + ": " + cause.getMessage());
             userRepository = new InMemoryUserRepository();
             vehicleRepository = new InMemoryVehicleRepository();
             persistent = false;
+        }
+
+        ReservationRepository reservationRepository;
+        try {
+            reservationRepository = new JdbcReservationRepository();
+            reservationRepository.findAll();
+        } catch (RuntimeException ex) {
+            event.getServletContext().log("Reservations table not available: " + ex.getMessage());
+            reservationRepository = null;
         }
 
         AuthService authService = new AuthService(userRepository);

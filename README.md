@@ -1,4 +1,5 @@
 # JakLoc
+# JakLoc
 
 JakLoc is a car rental and return management web application built as a
 university project with Jakarta EE 10. The current milestone covers the shared

@@ -33,7 +33,6 @@ import java.util.Optional;
 public class MyBookingsServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
-
     private static final String VIEW = "/WEB-INF/views/client/bookings/list.jsp";
 
     private static final String ACTION_CREATE = "create";

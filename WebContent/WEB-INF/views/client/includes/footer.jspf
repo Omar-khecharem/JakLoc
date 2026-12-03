@@ -1,7 +1,9 @@
 <footer class="client-footer">
     <div class="client-footer-inner">
         <p class="client-footer-brand">
-            <span class="brand-mark" aria-hidden="true">J</span>
+            <span class="brand-mark brand-mark--logo" aria-hidden="true">
+                <img src="${ctx}/assets/images/logo-jakloc.png" alt="" width="29" height="29">
+            </span>
             <span>JakLoc &middot; Rental management</span>
         </p>
         <p>Client area</p>

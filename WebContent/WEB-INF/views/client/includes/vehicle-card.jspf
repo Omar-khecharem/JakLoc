@@ -1,6 +1,7 @@
 
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <article class="vehicle-card ${vehicle.available ? '' : 'vehicle-card--unavailable'}">
 
@@ -33,6 +34,39 @@
         <span class="vehicle-status vehicle-status--${vehicle.status.cssClass}">
             <c:out value="${vehicle.status.label}" />
         </span>
+
+        <form class="vehicle-card__favorite"
+              action="${ctx}/client/favorites"
+              method="post">
+            <input type="hidden" name="returnTo" value="${fn:escapeXml(favoriteReturnTo)}">
+            <input type="hidden" name="vehicleId" value="${vehicle.id}">
+            <c:choose>
+                <c:when test="${not empty favoriteVehicleIds and favoriteVehicleIds.contains(vehicle.id)}">
+                    <input type="hidden" name="action" value="remove">
+                    <button class="favorite-toggle is-active" type="submit"
+                            title="Remove from favorites" aria-pressed="true"
+                            aria-label="Remove <c:out value='${vehicle.displayName}'/> from favorites">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
+                                  fill="currentColor" stroke="currentColor" stroke-width="1.6"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </c:when>
+                <c:otherwise>
+                    <input type="hidden" name="action" value="add">
+                    <button class="favorite-toggle" type="submit"
+                            title="Save to favorites" aria-pressed="false"
+                            aria-label="Save <c:out value='${vehicle.displayName}'/> to favorites">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
+                                  fill="none" stroke="currentColor" stroke-width="1.6"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </c:otherwise>
+            </c:choose>
+        </form>
 
     </div>
 

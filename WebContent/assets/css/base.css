@@ -128,6 +128,20 @@ code {
     box-shadow: 0 6px 16px -6px rgba(245, 166, 35, 0.6);
 }
 
+.brand-mark--logo {
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    box-shadow: 0 6px 16px -8px rgba(30, 33, 36, 0.45);
+}
+
+.brand-mark--logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .brand-name {
     font-size: 1.15rem;
 }

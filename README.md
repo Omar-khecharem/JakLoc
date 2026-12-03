@@ -4,8 +4,9 @@
 JakLoc is a car rental and return management web application built as a
 university project with Jakarta EE 10. The current milestone covers the shared
 foundation, the **authentication module**, the **client dashboard and vehicle
-catalogue**, and **MySQL persistence** through JDBC. Vehicle management,
-reservations and payment modules will be added in later milestones.
+catalogue**, **client bookings, favorites and profile editing**, and **MySQL
+persistence** through JDBC. Vehicle management, returns and payment modules will
+be added in later milestones.
 
 **Students:** Omar Khecherem and Moomen Msaadi
 
@@ -25,8 +26,8 @@ Implemented in this milestone:
 - Reusable CSS, password visibility toggle, responsive layouts.
 - MySQL persistence with JDBC repositories (`JdbcUserRepository`,
   `JdbcVehicleRepository`) behind the existing repository interfaces.
-- SQL schema and seed file (`database/jakloc.sql`) for the `users` and
-  `vehicles` tables, including demo ADMIN and CLIENT accounts.
+- SQL schema and seed file (`database/jakloc.sql`) for the `users`, `vehicles`,
+  `bookings` and `favorites` tables, including demo ADMIN and CLIENT accounts.
 - Automatic in-memory fallback when MySQL is unreachable, so the app still
   starts during a demo.
 - Client dashboard with fleet statistics and featured vehicles.
@@ -36,13 +37,20 @@ Implemented in this milestone:
   vehicle data behind an interface.
 - Responsive RentalX-inspired client catalogue using `client.css` and
   `client.js`, with an honest empty state and local placeholder artwork.
+- Client bookings: create a reservation from an available vehicle with date
+  validation, overlap detection, a computed total and a pending status.
+- "My bookings" list with status badges and cancellation of pending/confirmed
+  requests, persisted in the `bookings` table.
+- Favorites: save or remove a vehicle from the catalogue, dashboard or details
+  page, with a dedicated favorites page, persisted in the `favorites` table.
+- Profile: edit full name, email and phone, or change the password, with
+  server-side validation and immediate session update.
 
 Not implemented yet (future tasks):
 
 - Admin vehicle and category management.
-- Vehicle details page, reservations, returns, payments and the full admin
-  dashboard.
-- Favorites and profile editing.
+- Returns, payments and the full admin dashboard.
+- Booking confirmation by an administrator.
 
 ## Technology
 
@@ -66,12 +74,17 @@ Dynamic Web Project with its libraries bundled in `WEB-INF/lib`.
 ```
 JakLoc-Jakrata/
 ├── src/main/java/tn/jakloc/
-│   ├── model/                  User, Role, Vehicle, vehicle enums, VehicleFilter
+│   ├── model/                  User, Role, Vehicle, vehicle enums, VehicleFilter,
+│   │                           Booking, BookingStatus, Favorite
 │   ├── dao/                    Database, JdbcUserRepository, JdbcVehicleRepository,
+│   │                           JdbcBookingRepository, JdbcFavoriteRepository,
 │   │                           InMemoryUserRepository, InMemoryVehicleRepository,
+│   │                           InMemoryBookingRepository, InMemoryFavoriteRepository,
 │   │                           VehicleSeeder
-│   ├── dao/interfaces/         UserRepository, VehicleRepository
-│   ├── service/                AuthService, VehicleService
+│   ├── dao/interfaces/         UserRepository, VehicleRepository,
+│   │                           BookingRepository, FavoriteRepository
+│   ├── service/                AuthService, VehicleService, BookingService,
+│   │                           FavoriteService
 │   ├── servlet/auth/           Login, Register, Logout
 │   ├── servlet/client/         Client dashboard, vehicle catalogue, bookings,
 │   │                           favorites, profile
@@ -79,11 +92,11 @@ JakLoc-Jakrata/
 │   ├── filter/                 AuthenticationFilter
 │   ├── util/                   AppConstants, PasswordUtil, SessionUtil,
 │   │                           ValidationUtil, AppContextListener
-│   └── exception/              DuplicateEmailException
+│   └── exception/              DuplicateEmailException, BookingException
 ├── WebContent/
 │   ├── assets/css/             base.css, auth.css, dashboard.css, client.css
 │   ├── assets/js/              auth.js, client.js
-│   ├── assets/images/          favicon.svg, vehicles/vehicle-placeholder.svg
+│   ├── assets/images/          logo-jakloc.png, favicon.png, vehicles/vehicle-placeholder.svg
 │   ├── WEB-INF/lib/            jBCrypt + JSTL + MySQL Connector/J jars
 │   ├── WEB-INF/views/auth/     login.jsp, register.jsp
 │   ├── WEB-INF/views/client/   dashboard.jsp, vehicles/list.jsp, includes/
@@ -147,8 +160,8 @@ Tomcat 404 because the app is reachable under a different prefix.
 
 ## Database setup (MySQL)
 
-JakLoc stores users and vehicles in MySQL. The schema and seed data live in
-`database/jakloc.sql`.
+JakLoc stores users, vehicles, bookings and favorites in MySQL. The schema and
+seed data live in `database/jakloc.sql`.
 
 ### 1. Start MySQL
 
@@ -158,9 +171,9 @@ empty password.
 
 ### 2. Create the schema and seed data
 
-Run the script once. It creates the `jakloc` database, the `users` and
-`vehicles` tables, and inserts the demo accounts and fleet. The script is
-idempotent, so it is safe to run again.
+Run the script once. It creates the `jakloc` database, the `users`, `vehicles`,
+`bookings` and `favorites` tables, and inserts the demo accounts and fleet. The
+script is idempotent, so it is safe to run again.
 
 - MySQL Workbench / phpMyAdmin: open `database/jakloc.sql` and execute it.
 - Command line (cmd or Git Bash):
@@ -283,7 +296,7 @@ bundled JSTL jars still keep the project portable to plain Tomcat 10.1.
    with BCrypt and saves a `CLIENT` user through `AuthService`.
 2. `POST /login` validates the credentials through `AuthService`.
 3. On success, `SessionUtil.login()` invalidates the old session and creates a
-   new one, then stores `authenticatedUser` and `userRol123e`.
+   new one, then stores `authenticatedUser` and `userRole`.
 4. The user is redirected to `/client/dashboard` or `/admin/dashboard` based on
    the role.
 5. `AuthenticationFilter` protects every non-public path, checks roles for
@@ -325,6 +338,21 @@ Use this after deploying:
 - [ ] Sorting by price, name, seats and newest changes the displayed order.
 - [ ] The Reset filters link and the empty state work.
 - [ ] Unavailable vehicles show their status and no Reserve action.
+- [ ] "Start booking" opens `/client/bookings?vehicleId=...` with the vehicle summary.
+- [ ] Booking with a past pickup date, an inverted range or an unavailable car is rejected.
+- [ ] A valid booking is created as PENDING and appears in "My bookings".
+- [ ] The estimated total equals daily rate multiplied by the rental days.
+- [ ] Cancelling a pending booking changes its status to CANCELLED.
+- [ ] A cancelled booking no longer offers the cancel action.
+- [ ] Overlapping dates for the same vehicle are refused.
+- [ ] The heart on a vehicle card saves the car and fills in.
+- [ ] A saved car appears on `/client/favorites`.
+- [ ] Removing a favorite updates the heart on every vehicle page.
+- [ ] The favorite toggle on the details page reflects the saved state.
+- [ ] Updating the profile changes the name in the header immediately.
+- [ ] Changing the email to an existing account shows a field error.
+- [ ] A wrong current password is rejected on the password form.
+- [ ] A valid password change allows signing in with the new password.
 - [ ] Layout is usable on desktop and mobile widths.
 
 ## Troubleshooting
@@ -340,6 +368,8 @@ Use this after deploying:
 | `Communications link failure` / `Connection refused` | MySQL is not running on `localhost:3306`. Start the service or fix `jakloc.db.url`; the app falls back to in-memory meanwhile. |
 | `Access denied for user 'root'@'localhost'` | Set the real MySQL user/password in `jakloc.db.user` / `jakloc.db.password` (or the `JAKLOC_DB_*` environment variables). |
 | `Unknown database 'jakloc'` or `Table 'jakloc.users' doesn't exist` | Run `database/jakloc.sql` once, then restart the application. |
+| Bookings are lost on restart or `Table 'jakloc.bookings' doesn't exist` | Re-run `database/jakloc.sql` to create the `bookings` table; until then the app keeps bookings in memory. |
+| Favorites are lost on restart or `Table 'jakloc.favorites' doesn't exist` | Re-run `database/jakloc.sql` to create the `favorites` table; until then the app keeps favorites in memory. |
 | `javax.servlet` errors | The code uses `jakarta.*`; use a Jakarta EE 10 server, not Tomcat 9. |
 | Login always fails | Check the server log for the storage mode. If in-memory, data is lost on restart; if MySQL, confirm the seed ran and the credentials match. |
 | Eclipse shows a missing runtime | Add TomEE 10 (or Tomcat 10.1) under Server Runtime Environments. |

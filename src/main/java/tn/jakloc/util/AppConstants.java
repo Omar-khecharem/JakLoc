@@ -19,6 +19,18 @@ public final class AppConstants {
     /** ServletContext attribute that holds the shared VehicleRepository. */
     public static final String VEHICLE_REPOSITORY = "vehicleRepository";
 
+    /** ServletContext attribute that holds the shared BookingService. */
+    public static final String BOOKING_SERVICE = "bookingService";
+
+    /** ServletContext attribute that holds the shared BookingRepository. */
+    public static final String BOOKING_REPOSITORY = "bookingRepository";
+
+    /** ServletContext attribute that holds the shared FavoriteService. */
+    public static final String FAVORITE_SERVICE = "favoriteService";
+
+    /** ServletContext attribute that holds the shared FavoriteRepository. */
+    public static final String FAVORITE_REPOSITORY = "favoriteRepository";
+
     /** Session attribute that holds the authenticated {@code User}. */
     public static final String SESSION_USER = "authenticatedUser";
 

@@ -7,18 +7,22 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tn.jakloc.model.FuelType;
 import tn.jakloc.model.Transmission;
+import tn.jakloc.model.User;
 import tn.jakloc.model.Vehicle;
 import tn.jakloc.model.VehicleCategory;
 import tn.jakloc.model.VehicleFilter;
 import tn.jakloc.model.VehicleSort;
+import tn.jakloc.service.FavoriteService;
 import tn.jakloc.service.VehicleService;
 import tn.jakloc.util.AppConstants;
+import tn.jakloc.util.SessionUtil;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @WebServlet(name = "VehicleCatalogServlet", urlPatterns = AppConstants.CLIENT_VEHICLES_PATH)
 public class VehicleCatalogServlet extends HttpServlet {
@@ -28,14 +32,17 @@ public class VehicleCatalogServlet extends HttpServlet {
     private static final String VIEW = "/WEB-INF/views/client/vehicles/list.jsp";
 
     private VehicleService vehicleService;
+    private FavoriteService favoriteService;
 
     @Override
     public void init() throws ServletException {
         Object service = getServletContext().getAttribute(AppConstants.VEHICLE_SERVICE);
-        if (!(service instanceof VehicleService)) {
-            throw new ServletException("Vehicle service is not available.");
+        Object favorites = getServletContext().getAttribute(AppConstants.FAVORITE_SERVICE);
+        if (!(service instanceof VehicleService) || !(favorites instanceof FavoriteService)) {
+            throw new ServletException("Vehicle or favorite service is not available.");
         }
         vehicleService = (VehicleService) service;
+        favoriteService = (FavoriteService) favorites;
     }
 
     @Override
@@ -56,6 +63,15 @@ public class VehicleCatalogServlet extends HttpServlet {
         request.setAttribute("fuelTypes", FuelType.values());
         request.setAttribute("sortOptions", VehicleSort.values());
         request.setAttribute("errors", errors);
+
+        User user = SessionUtil.getUser(request);
+        Set<Long> favoriteIds = user == null
+                ? Set.of() : favoriteService.vehicleIdsForUser(user.getId());
+        request.setAttribute("favoriteVehicleIds", favoriteIds);
+
+        String queryString = request.getQueryString();
+        request.setAttribute("favoriteReturnTo", AppConstants.CLIENT_VEHICLES_PATH
+                + (queryString == null || queryString.isEmpty() ? "" : "?" + queryString));
 
         request.getRequestDispatcher(VIEW).forward(request, response);
     }

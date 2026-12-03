@@ -56,6 +56,23 @@ CREATE TABLE IF NOT EXISTS bookings (
     CONSTRAINT fk_bookings_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS reservations (
+    id          BIGINT        NOT NULL AUTO_INCREMENT,
+    user_id     BIGINT        NOT NULL,
+    vehicle_id  BIGINT        NOT NULL,
+    start_date  DATE          NOT NULL,
+    end_date    DATE          NOT NULL,
+    total_price DECIMAL(12,2) NOT NULL,
+    status      VARCHAR(20)   NOT NULL DEFAULT 'PENDING',
+    created_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_reservations_user (user_id),
+    KEY idx_reservations_vehicle (vehicle_id),
+    KEY idx_reservations_status (status),
+    CONSTRAINT fk_reservations_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT fk_reservations_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS favorites (
     id         BIGINT   NOT NULL AUTO_INCREMENT,
     user_id    BIGINT   NOT NULL,

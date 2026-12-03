@@ -19,12 +19,6 @@ public final class AppConstants {
     /** ServletContext attribute that holds the shared VehicleRepository. */
     public static final String VEHICLE_REPOSITORY = "vehicleRepository";
 
-    /** ServletContext attribute that holds the shared BookingService. */
-    public static final String BOOKING_SERVICE = "bookingService";
-
-    /** ServletContext attribute that holds the shared BookingRepository. */
-    public static final String BOOKING_REPOSITORY = "bookingRepository";
-
     /** ServletContext attribute that holds the shared FavoriteService. */
     public static final String FAVORITE_SERVICE = "favoriteService";
 
@@ -48,7 +42,6 @@ public final class AppConstants {
     public static final String CLIENT_PROFILE_PATH = "/client/profile";
     public static final String ADMIN_DASHBOARD_PATH = "/admin/dashboard";
     public static final String ADMIN_RESERVATION_ACTION_PATH = "/admin/reservations/action";
-    public static final String CLIENT_BOOKING_PATH = "/client/booking";
 
     /** ServletContext attribute that holds the shared ReservationService. */
     public static final String RESERVATION_SERVICE = "reservationService";

@@ -65,14 +65,7 @@ public class AppContextListener implements ServletContextListener {
             persistent = false;
         }
 
-        ReservationRepository reservationRepository;
-        try {
-            reservationRepository = new JdbcReservationRepository();
-            reservationRepository.findAll();
-        } catch (RuntimeException ex) {
-            event.getServletContext().log("Reservations table not available: " + ex.getMessage());
-            reservationRepository = null;
-        }
+        
 
         AuthService authService = new AuthService(userRepository);
         VehicleService vehicleService = new VehicleService(vehicleRepository);

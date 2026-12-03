@@ -4,14 +4,17 @@ import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import tn.jakloc.dao.Database;
+import tn.jakloc.dao.InMemoryBookingRepository;
 import tn.jakloc.dao.InMemoryFavoriteRepository;
 import tn.jakloc.dao.InMemoryUserRepository;
 import tn.jakloc.dao.InMemoryVehicleRepository;
+import tn.jakloc.dao.JdbcBookingRepository;
 import tn.jakloc.dao.JdbcFavoriteRepository;
 import tn.jakloc.dao.JdbcReservationRepository;
 import tn.jakloc.dao.JdbcUserRepository;
 import tn.jakloc.dao.JdbcVehicleRepository;
 import tn.jakloc.dao.VehicleSeeder;
+import tn.jakloc.dao.interfaces.BookingRepository;
 import tn.jakloc.dao.interfaces.FavoriteRepository;
 import tn.jakloc.dao.interfaces.ReservationRepository;
 import tn.jakloc.dao.interfaces.UserRepository;
@@ -20,12 +23,24 @@ import tn.jakloc.exception.DuplicateEmailException;
 import tn.jakloc.model.Role;
 import tn.jakloc.model.User;
 import tn.jakloc.service.AuthService;
+import tn.jakloc.service.BookingService;
 import tn.jakloc.service.FavoriteService;
 import tn.jakloc.service.ReservationService;
 import tn.jakloc.service.VehicleService;
 
 import java.time.LocalDateTime;
 
+/**
+ * Application startup wiring.
+ *
+ * <p>One repository and one service per module are created for the whole
+ * application and stored in the ServletContext. Servlets read them from there
+ * instead of creating their own instances, so the in-memory data survives
+ * between requests.</p>
+ *
+ * <p>When JDBC repositories are added later, only this class needs to change:
+ * replace the in-memory implementations with the JDBC ones.</p>
+ */
 @WebListener
 public class AppContextListener implements ServletContextListener {
 
@@ -40,6 +55,7 @@ public class AppContextListener implements ServletContextListener {
         try {
             userRepository = new JdbcUserRepository();
             vehicleRepository = new JdbcVehicleRepository();
+            // Touch both tables so a missing database or schema triggers the fallback.
             userRepository.findAll();
             vehicleRepository.findAll();
         } catch (RuntimeException ex) {
@@ -51,9 +67,6 @@ public class AppContextListener implements ServletContextListener {
             vehicleRepository = new InMemoryVehicleRepository();
             persistent = false;
         }
-
-        AuthService authService = new AuthService(userRepository);
-        VehicleService vehicleService = new VehicleService(vehicleRepository);
 
         ReservationService reservationService = null;
         if (persistent) {
@@ -68,10 +81,32 @@ public class AppContextListener implements ServletContextListener {
             }
         }
 
+        AuthService authService = new AuthService(userRepository);
+        VehicleService vehicleService = new VehicleService(vehicleRepository);
+
+        BookingRepository bookingRepository;
+        if (persistent) {
+            try {
+                bookingRepository = new JdbcBookingRepository();
+                // Touch the bookings table so a missing schema is reported clearly.
+                bookingRepository.findByUserId(0L);
+            } catch (RuntimeException ex) {
+                event.getServletContext().log(
+                        "The bookings table is not available, bookings will use in-memory storage. "
+                        + "Run database/jakloc.sql to create it. Cause: " + ex.getMessage());
+                bookingRepository = new InMemoryBookingRepository();
+            }
+        } else {
+            bookingRepository = new InMemoryBookingRepository();
+        }
+
+        BookingService bookingService = new BookingService(bookingRepository, vehicleRepository);
+
         FavoriteRepository favoriteRepository;
         if (persistent) {
             try {
                 favoriteRepository = new JdbcFavoriteRepository();
+                // Touch the favorites table so a missing schema is reported clearly.
                 favoriteRepository.findByUserId(0L);
             } catch (RuntimeException ex) {
                 event.getServletContext().log(
@@ -92,6 +127,8 @@ public class AppContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(AppConstants.AUTH_SERVICE, authService);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_REPOSITORY, vehicleRepository);
         event.getServletContext().setAttribute(AppConstants.VEHICLE_SERVICE, vehicleService);
+        event.getServletContext().setAttribute(AppConstants.BOOKING_REPOSITORY, bookingRepository);
+        event.getServletContext().setAttribute(AppConstants.BOOKING_SERVICE, bookingService);
         event.getServletContext().setAttribute(AppConstants.FAVORITE_REPOSITORY, favoriteRepository);
         event.getServletContext().setAttribute(AppConstants.FAVORITE_SERVICE, favoriteService);
         if (reservationService != null) {
@@ -107,6 +144,10 @@ public class AppContextListener implements ServletContextListener {
         // Nothing to release: connections are opened per operation.
     }
 
+    /**
+     * Creates the demo ADMIN and CLIENT accounts when they are missing so both
+     * areas can be demonstrated. Credentials are documented in README.
+     */
     private void seedDemoAccounts(UserRepository userRepository) {
         seedUser(userRepository, AppConstants.DEMO_ADMIN_EMAIL,
                 AppConstants.DEMO_ADMIN_PASSWORD, "JakLoc Administrator",
@@ -118,7 +159,9 @@ public class AppContextListener implements ServletContextListener {
 
     private void seedUser(UserRepository userRepository, String email, String rawPassword,
             String fullName, String phone, Role role) {
-        if (userRepository.existsByEmail(email)) return;
+        if (userRepository.existsByEmail(email)) {
+            return;
+        }
 
         User user = new User();
         user.setFullName(fullName);
@@ -131,6 +174,7 @@ public class AppContextListener implements ServletContextListener {
         try {
             userRepository.save(user);
         } catch (DuplicateEmailException ex) {
+            // Cannot happen at startup, but never let it break deployment.
             throw new IllegalStateException("Could not seed the demo account " + email + ".", ex);
         }
     }

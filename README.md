@@ -147,10 +147,9 @@ JakLoc-Jakrata/
 2. Add `JakLoc-Jakrata` to the server.
 3. Start the server.
 4. Open the URL shown for the module. It is usually
-   `http://localhost:8080/JakLoc/` but Eclipse sometimes uses the project name,
-   so it can be `http://localhost:8080/JakLoc-Jakrata/`.
+   `http://localhost:8080/JakLoc-Jakrata/`.
 
-The context root is configured as `JakLoc` in
+The context root is configured as `JakLoc-Jakrata` in
 `.settings/org.eclipse.wst.common.component`. To see the exact value Eclipse
 deployed, open the Servers view, double-click the server, open the `Modules`
 tab and read the `Path` column. If it does not match, edit the module path
@@ -241,8 +240,8 @@ lost on restart and only the two demo accounts are recreated.
 
 How to sign in:
 
-1. Open the application root (for example `http://localhost:8080/JakLoc/` or
-   `http://localhost:8080/JakLoc-Jakrata/`). It redirects to `/login`.
+1. Open the application root at `http://localhost:8080/JakLoc-Jakrata/`. It
+   redirects to `/login`.
 2. Log in as the admin to reach `/admin/dashboard`.
 3. Log in as the client to reach `/client/dashboard` and the vehicle catalogue
    at `/client/vehicles`.
@@ -359,7 +358,7 @@ Use this after deploying:
 
 | Problem | Fix |
 | --- | --- |
-| 404 on `http://localhost:8080/JakLoc/` | Check the context root and that the project is added to the server. Eclipse may deploy it as `/JakLoc-Jakrata`; read the module `Path` in the server editor. |
+| 404 on `http://localhost:8080/JakLoc-Jakrata/` | Check that the project is added to the server, then publish/restart it. Confirm the module `Path` in the server editor matches `/JakLoc-Jakrata`. |
 | Every route shows the app's 404 page | The deployed classes were compiled without the Servlet API, so servlets never load. This happens when VS Code's Java extension rebuilds the project and cannot resolve Eclipse's Tomcat runtime. The project now has `lib/servlet-api.jar` on the build path for that reason. Do `Project > Clean`, republish and restart; in VS Code run `Java: Clean Java Language Server Workspace` / reload the window. |
 | Classes contain "Unresolved compilation problems: The import jakarta cannot be resolved" | Same as above: clean and rebuild with `lib/servlet-api.jar` (or a valid Tomcat 10.1 runtime) on the build path. |
 | JSP tag error about `jakarta.tags.core` | Confirm both JSTL jars are in `WEB-INF/lib` and the server is Tomcat/TomEE 10. |

@@ -12,17 +12,26 @@
     <section class="client-page-head">
         <p class="eyebrow">Reservations</p>
         <h1>My bookings</h1>
-        <p>Book a car, review your upcoming rentals and cancel a request when your plans change.</p>
+        <p>
+            Book a car, review your upcoming rentals and cancel a request when
+            your plans change.
+        </p>
     </section>
 
     <c:if test="${param.created eq '1'}">
-        <div class="alert alert-success" role="status">Your reservation request has been sent. It is waiting for confirmation.</div>
+        <div class="alert alert-success" role="status">
+            Your booking request has been sent. It is waiting for confirmation.
+        </div>
     </c:if>
     <c:if test="${param.cancelled eq '1'}">
-        <div class="alert alert-success" role="status">Your reservation has been cancelled.</div>
+        <div class="alert alert-success" role="status">
+            Your booking has been cancelled.
+        </div>
     </c:if>
     <c:if test="${not empty formError}">
-        <div class="alert alert-error" role="alert"><c:out value="${formError}" /></div>
+        <div class="alert alert-error" role="alert">
+            <c:out value="${formError}" />
+        </div>
     </c:if>
 
     <c:choose>
@@ -54,7 +63,9 @@
                                 <dd>
                                     <c:choose>
                                         <c:when test="${not empty bookingVehicle.dailyRate}">
-                                            TND <fmt:formatNumber value="${bookingVehicle.dailyRate}" minFractionDigits="0" maxFractionDigits="0" />
+                                            TND <fmt:formatNumber value="${bookingVehicle.dailyRate}"
+                                                                  minFractionDigits="0"
+                                                                  maxFractionDigits="0" />
                                         </c:when>
                                         <c:otherwise>On request</c:otherwise>
                                     </c:choose>
@@ -79,7 +90,10 @@
                 <div class="booking-form-card">
                     <p class="eyebrow">New reservation</p>
                     <h2 id="booking-form-title">Book the <c:out value="${bookingVehicle.displayName}" /></h2>
-                    <p class="booking-form-lead">Choose your start and end dates. The total is calculated from the daily rate and the number of days.</p>
+                    <p class="booking-form-lead">
+                        Choose your pickup and return dates. The total is calculated
+                        from the daily rate and the number of days.
+                    </p>
 
                     <form class="booking-form"
                           action="${ctx}/client/bookings"
@@ -91,28 +105,56 @@
 
                         <div class="booking-date-grid">
                             <div class="field">
-                                <label for="startDate">Start date</label>
-                                <input class="input" type="date" id="startDate"
-                                       name="startDate" required
+                                <label for="pickupDate">Pickup date</label>
+                                <input class="input" type="date" id="pickupDate"
+                                       name="pickupDate" required
                                        min="${today}"
+                                       value="${fn:escapeXml(pickupDate)}"
                                        data-booking-pickup>
                             </div>
                             <div class="field">
-                                <label for="endDate">End date</label>
-                                <input class="input" type="date" id="endDate"
-                                       name="endDate" required
+                                <label for="returnDate">Return date</label>
+                                <input class="input" type="date" id="returnDate"
+                                       name="returnDate" required
                                        min="${today}"
+                                       value="${fn:escapeXml(returnDate)}"
                                        data-booking-return>
                             </div>
                         </div>
 
+                        <div class="booking-estimate">
+                            <span>Estimated total</span>
+                            <strong data-booking-total>
+                                <c:choose>
+                                    <c:when test="${not empty estimatedTotal}">
+                                        TND <fmt:formatNumber value="${estimatedTotal}"
+                                                              minFractionDigits="2"
+                                                              maxFractionDigits="2" />
+                                    </c:when>
+                                    <c:otherwise>&mdash;</c:otherwise>
+                                </c:choose>
+                            </strong>
+                            <small data-booking-duration>
+                                <c:choose>
+                                    <c:when test="${not empty estimatedDays}">
+                                        <c:out value="${estimatedDays}" />
+                                        day<c:if test="${estimatedDays ne 1}">s</c:if> selected
+                                    </c:when>
+                                    <c:otherwise>Select both dates</c:otherwise>
+                                </c:choose>
+                            </small>
+                        </div>
+
                         <div class="booking-form-actions">
-                            <button class="btn btn-primary" type="submit">Request reservation</button>
+                            <button class="btn btn-primary" type="submit">Request booking</button>
                             <a class="btn btn-ghost" href="${ctx}/client/vehicles">Change vehicle</a>
                         </div>
                     </form>
 
-                    <p class="booking-form-note">Rates are per day in Tunisian dinars. Your request stays pending until the JakLoc team confirms it.</p>
+                    <p class="booking-form-note">
+                        Rates are per day in Tunisian dinars. Your request stays
+                        pending until the JakLoc team confirms it.
+                    </p>
                 </div>
             </section>
         </c:when>
@@ -135,13 +177,13 @@
                 <h2 id="bookings-title">Your reservations</h2>
             </div>
             <span class="catalog-toolbar__count">
-                <strong><c:out value="${fn:length(reservations)}" /></strong>
-                reservation<c:if test="${fn:length(reservations) ne 1}">s</c:if>
+                <strong><c:out value="${fn:length(bookings)}" /></strong>
+                booking<c:if test="${fn:length(bookings) ne 1}">s</c:if>
             </span>
         </div>
 
         <c:choose>
-            <c:when test="${empty reservations}">
+            <c:when test="${empty bookings}">
                 <div class="empty-state">
                     <span class="empty-state__icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
@@ -150,42 +192,89 @@
                                   stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </span>
-                    <h2>No reservations yet</h2>
-                    <p>You have not requested a car yet. Choose a vehicle from the catalogue and your reservations will appear here.</p>
+                    <h2>No bookings yet</h2>
+                    <p>
+                        You have not requested a car yet. Choose a vehicle from the
+                        catalogue and your bookings will appear here.
+                    </p>
                     <a class="btn btn-primary btn-sm" href="${ctx}/client/vehicles">Find a car</a>
                 </div>
             </c:when>
             <c:otherwise>
                 <div class="booking-list">
-                    <c:forEach var="r" items="${reservations}">
+                    <c:forEach var="booking" items="${bookings}">
                         <article class="booking-card">
                             <div class="booking-card__main">
-                                <div class="booking-card__media vehicle-card__media--sedan">
-                                    <img class="booking-card__placeholder"
-                                         src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
-                                         alt="" width="240" height="180">
-                                </div>
+                                <c:choose>
+                                    <c:when test="${not empty booking.vehicle}">
+                                        <div class="booking-card__media vehicle-card__media--${booking.vehicle.category.cssClass}">
+                                            <c:choose>
+                                                <c:when test="${not empty booking.vehicle.imageUrl}">
+                                                    <img src="${fn:escapeXml(booking.vehicle.imageUrl)}"
+                                                         alt="${fn:escapeXml(booking.vehicle.displayName)}"
+                                                         width="240" height="180">
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <img class="booking-card__placeholder"
+                                                         src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                                                         alt="" width="240" height="180">
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="booking-card__media vehicle-card__media--sedan">
+                                            <img class="booking-card__placeholder"
+                                                 src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                                                 alt="" width="240" height="180">
+                                        </div>
+                                    </c:otherwise>
+                                </c:choose>
+
                                 <div class="booking-card__copy">
                                     <div class="booking-card__head">
                                         <div>
-                                            <h3><c:out value="${r.vehicleName}" /></h3>
+                                            <p class="vehicle-card__brand">
+                                                <c:choose>
+                                                    <c:when test="${not empty booking.vehicle}">
+                                                        <c:out value="${booking.vehicle.brand}" />
+                                                    </c:when>
+                                                    <c:otherwise>Vehicle</c:otherwise>
+                                                </c:choose>
+                                            </p>
+                                            <h3><c:out value="${booking.vehicleDisplayName}" /></h3>
                                         </div>
-                                        <span class="booking-status booking-status--${fn:toLowerCase(r.status)}">
-                                            <c:out value="${r.status}" />
+                                        <span class="booking-status booking-status--${booking.status.cssClass}">
+                                            <c:out value="${booking.status.label}" />
                                         </span>
                                     </div>
+
                                     <dl class="booking-facts">
                                         <div>
-                                            <dt>Start</dt>
-                                            <dd><c:out value="${r.startDate}" /></dd>
+                                            <dt>Pickup</dt>
+                                            <dd><c:out value="${booking.pickupDateLabel}" /></dd>
                                         </div>
                                         <div>
-                                            <dt>End</dt>
-                                            <dd><c:out value="${r.endDate}" /></dd>
+                                            <dt>Return</dt>
+                                            <dd><c:out value="${booking.returnDateLabel}" /></dd>
                                         </div>
                                         <div>
                                             <dt>Duration</dt>
-                                            <dd><c:out value="${r.days}" /> day<c:if test="${r.days ne 1}">s</c:if></dd>
+                                            <dd>
+                                                <c:out value="${booking.durationDays}" />
+                                                day<c:if test="${booking.durationDays ne 1}">s</c:if>
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt>Pickup point</dt>
+                                            <dd>
+                                                <c:choose>
+                                                    <c:when test="${not empty booking.pickupLocation}">
+                                                        <c:out value="${booking.pickupLocation}" />
+                                                    </c:when>
+                                                    <c:otherwise>&mdash;</c:otherwise>
+                                                </c:choose>
+                                            </dd>
                                         </div>
                                     </dl>
                                 </div>
@@ -195,18 +284,28 @@
                                 <div class="booking-total">
                                     <span>Total</span>
                                     <strong>
-                                        TND <fmt:formatNumber value="${r.totalPrice}" minFractionDigits="2" maxFractionDigits="2" />
+                                        <c:choose>
+                                            <c:when test="${not empty booking.totalAmount}">
+                                                TND <fmt:formatNumber value="${booking.totalAmount}"
+                                                                      minFractionDigits="2"
+                                                                      maxFractionDigits="2" />
+                                            </c:when>
+                                            <c:otherwise>&mdash;</c:otherwise>
+                                        </c:choose>
                                     </strong>
-                                    <small>Reservation #<c:out value="${r.id}" /></small>
+                                    <small>Booking #<c:out value="${booking.id}" /></small>
                                 </div>
 
-                                <c:if test="${r.status eq 'PENDING'}">
+                                <c:if test="${booking.status.cancellable}">
                                     <form class="booking-cancel"
                                           action="${ctx}/client/bookings"
-                                          method="post">
+                                          method="post"
+                                          data-confirm="Cancel this booking?">
                                         <input type="hidden" name="action" value="cancel">
-                                        <input type="hidden" name="reservationId" value="${r.id}">
-                                        <button class="btn btn-ghost btn-sm" type="submit">Cancel</button>
+                                        <input type="hidden" name="bookingId" value="${booking.id}">
+                                        <button class="btn btn-ghost btn-sm" type="submit">
+                                            Cancel booking
+                                        </button>
                                     </form>
                                 </c:if>
                             </div>

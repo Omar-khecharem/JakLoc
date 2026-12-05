@@ -15,6 +15,7 @@ public class User implements Serializable {
     private String phone;
     private Role role;
     private LocalDateTime createdAt;
+    private String avatarFilename;
 
     public User() {
     }
@@ -75,4 +76,12 @@ public class User implements Serializable {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+	public String getAvatarFilename() {
+		return avatarFilename;
+	}
+
+	public void setAvatarFilename(String avatarFilename) {
+		this.avatarFilename = avatarFilename;
+	}
 }

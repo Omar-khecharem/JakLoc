@@ -1,5 +1,7 @@
 package tn.jakloc.util;
 
+import java.util.Set;
+
 /**
  * Central place for attribute names and route paths shared by servlets,
  * filters and JSP pages. Using constants avoids typos such as
@@ -61,7 +63,11 @@ public final class AppConstants {
     /** Demo client account created at application startup. Documented in README.md. */
     public static final String DEMO_CLIENT_EMAIL = "client@jakloc.tn";
     public static final String DEMO_CLIENT_PASSWORD = "Client@123";
-
+    //Define upload constraints and directory paths
+    public static final String AVATAR_UPLOAD_DIR = "uploads/avatars";
+    public static final long MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
+    public static final Set<String> ALLOWED_AVATAR_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    
     private AppConstants() {
         // Utility class: do not instantiate.
     }

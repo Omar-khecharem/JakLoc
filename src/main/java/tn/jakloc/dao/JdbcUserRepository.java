@@ -25,7 +25,7 @@ import java.util.Optional;
 public class JdbcUserRepository implements UserRepository {
 
     private static final String COLUMNS =
-            "id, full_name, email, password_hash, phone, role, created_at";
+            "id, full_name, email, password_hash, phone, avatar, role, created_at";
 
     @Override
     public Optional<User> findById(long id) {
@@ -118,8 +118,8 @@ public class JdbcUserRepository implements UserRepository {
     }
 
     private User insert(User user, String email) throws SQLException {
-        String sql = "INSERT INTO users (full_name, email, password_hash, phone, role, created_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (full_name, email, password_hash, phone, avatar, role, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection connection = Database.getConnection();
                 PreparedStatement statement = connection.prepareStatement(
                         sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -136,11 +136,11 @@ public class JdbcUserRepository implements UserRepository {
 
     private User update(User user, String email) throws SQLException {
         String sql = "UPDATE users SET full_name = ?, email = ?, password_hash = ?, "
-                + "phone = ?, role = ?, created_at = ? WHERE id = ?";
+                + "phone = ?, avatar = ?, role = ?, created_at = ? WHERE id = ?";
         try (Connection connection = Database.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, user, email);
-            statement.setLong(7, user.getId());
+            statement.setLong(8, user.getId());
             statement.executeUpdate();
             return user;
         }
@@ -151,9 +151,10 @@ public class JdbcUserRepository implements UserRepository {
         statement.setString(2, email);
         statement.setString(3, user.getPasswordHash());
         statement.setString(4, user.getPhone() == null ? "" : user.getPhone());
-        statement.setString(5, user.getRole() == null ? Role.CLIENT.name() : user.getRole().name());
+        statement.setString(5, user.getAvatarFilename());
+        statement.setString(6, user.getRole() == null ? Role.CLIENT.name() : user.getRole().name());
         LocalDateTime createdAt = user.getCreatedAt() == null ? LocalDateTime.now() : user.getCreatedAt();
-        statement.setTimestamp(6, Timestamp.valueOf(createdAt));
+        statement.setTimestamp(7, Timestamp.valueOf(createdAt));
     }
 
     private User map(ResultSet resultSet) throws SQLException {
@@ -163,6 +164,7 @@ public class JdbcUserRepository implements UserRepository {
         user.setEmail(resultSet.getString("email"));
         user.setPasswordHash(resultSet.getString("password_hash"));
         user.setPhone(resultSet.getString("phone"));
+        user.setAvatarFilename(resultSet.getString("avatar"));
         String role = resultSet.getString("role");
         if (role != null) {
             user.setRole(Role.valueOf(role));
@@ -172,5 +174,18 @@ public class JdbcUserRepository implements UserRepository {
             user.setCreatedAt(createdAt.toLocalDateTime());
         }
         return user;
+    }
+
+    @Override
+    public void updateAvatar(long userId, String avatarFilename) {
+        String sql = "UPDATE users SET avatar = ? WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, avatarFilename);
+            stmt.setLong(2, userId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update user avatar", e);
+        }
     }
 }

@@ -25,6 +25,8 @@ public class Booking implements Serializable {
     private long userId;
     private long vehicleId;
     private Vehicle vehicle;
+    private String clientName;
+    private String clientEmail;
     private LocalDate pickupDate;
     private LocalDate returnDate;
     private BigDecimal dailyRate;
@@ -66,6 +68,22 @@ public class Booking implements Serializable {
 
     public void setVehicle(Vehicle vehicle) {
         this.vehicle = vehicle;
+    }
+
+    public String getClientName() {
+        return clientName;
+    }
+
+    public void setClientName(String clientName) {
+        this.clientName = clientName;
+    }
+
+    public String getClientEmail() {
+        return clientEmail;
+    }
+
+    public void setClientEmail(String clientEmail) {
+        this.clientEmail = clientEmail;
     }
 
     public LocalDate getPickupDate() {
@@ -145,5 +163,16 @@ public class Booking implements Serializable {
             return vehicle.getDisplayName();
         }
         return "Vehicle #" + vehicleId;
+    }
+
+    public String getInitials() {
+        if (clientName == null || clientName.isBlank()) {
+            return "?";
+        }
+        String[] parts = clientName.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, 1).toUpperCase();
+        }
+        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
 }

@@ -24,7 +24,7 @@ public class AuthenticationFilter implements Filter {
             "/", "/index.jsp", AppConstants.LOGIN_PATH, AppConstants.REGISTER_PATH);
 
     // Public paths that are not auth forms.
-    private static final Set<String> PUBLIC_EXTRA = Set.of("/favicon.ico", "/favicon.svg");
+    private static final Set<String> PUBLIC_EXTRA = Set.of("/favicon.ico");
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse,

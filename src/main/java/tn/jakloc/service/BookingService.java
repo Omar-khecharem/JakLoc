@@ -1,11 +1,13 @@
 package tn.jakloc.service;
 
 import tn.jakloc.dao.interfaces.BookingRepository;
+import tn.jakloc.dao.interfaces.UserRepository;
 import tn.jakloc.dao.interfaces.VehicleRepository;
 import tn.jakloc.exception.BookingException;
 import tn.jakloc.model.Booking;
 import tn.jakloc.model.BookingStatus;
 import tn.jakloc.model.Vehicle;
+import tn.jakloc.model.VehicleStatus;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,10 +28,26 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final VehicleRepository vehicleRepository;
+    private final UserRepository userRepository;
 
     public BookingService(BookingRepository bookingRepository, VehicleRepository vehicleRepository) {
+        this(bookingRepository, vehicleRepository, null);
+    }
+
+    public BookingService(BookingRepository bookingRepository, VehicleRepository vehicleRepository,
+            UserRepository userRepository) {
         this.bookingRepository = bookingRepository;
         this.vehicleRepository = vehicleRepository;
+        this.userRepository = userRepository;
+    }
+
+    public List<Booking> listAll() {
+        List<Booking> bookings = new ArrayList<>();
+        for (Booking booking : bookingRepository.findAll()) {
+            attachDetails(booking);
+            bookings.add(booking);
+        }
+        return bookings;
     }
 
     /**
@@ -42,7 +60,7 @@ public class BookingService {
         }
         List<Booking> bookings = new ArrayList<>();
         for (Booking booking : bookingRepository.findByUserId(userId)) {
-            attachVehicle(booking);
+            attachDetails(booking);
             bookings.add(booking);
         }
         return bookings;
@@ -59,7 +77,7 @@ public class BookingService {
         if (booking.isEmpty() || booking.get().getUserId() != userId) {
             return Optional.empty();
         }
-        attachVehicle(booking.get());
+        attachDetails(booking.get());
         return booking;
     }
 
@@ -139,6 +157,38 @@ public class BookingService {
         return bookingRepository.save(booking);
     }
 
+    public Booking approve(long bookingId) throws BookingException {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new BookingException("Booking not found."));
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BookingException("Only pending bookings can be approved.");
+        }
+        booking.setStatus(BookingStatus.CONFIRMED);
+        Booking saved = bookingRepository.save(booking);
+        vehicleRepository.findById(booking.getVehicleId()).ifPresent(vehicle -> {
+            vehicle.setStatus(VehicleStatus.RENTED);
+            vehicleRepository.save(vehicle);
+        });
+        return saved;
+    }
+
+    public Booking reject(long bookingId) throws BookingException {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new BookingException("Booking not found."));
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new BookingException("Only pending bookings can be rejected.");
+        }
+        booking.setStatus(BookingStatus.REJECTED);
+        Booking saved = bookingRepository.save(booking);
+        vehicleRepository.findById(booking.getVehicleId()).ifPresent(vehicle -> {
+            if (vehicle.getStatus() == VehicleStatus.RENTED) {
+                vehicle.setStatus(VehicleStatus.AVAILABLE);
+                vehicleRepository.save(vehicle);
+            }
+        });
+        return saved;
+    }
+
     /**
      * Returns the estimated total for a date range, or {@code null} when the
      * dates are missing or invalid. Used to pre-fill the booking summary.
@@ -159,7 +209,8 @@ public class BookingService {
         for (Booking existing : bookingRepository.findByVehicleId(vehicleId)) {
             if (existing.getStatus() == null
                     || existing.getStatus() == BookingStatus.CANCELLED
-                    || existing.getStatus() == BookingStatus.COMPLETED) {
+                    || existing.getStatus() == BookingStatus.COMPLETED
+                    || existing.getStatus() == BookingStatus.REJECTED) {
                 continue;
             }
             LocalDate existingPickup = existing.getPickupDate();
@@ -178,11 +229,19 @@ public class BookingService {
         return dailyRate.multiply(BigDecimal.valueOf(days)).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private void attachVehicle(Booking booking) {
-        if (booking == null || booking.getVehicleId() <= 0L) {
+    private void attachDetails(Booking booking) {
+        if (booking == null) {
             return;
         }
-        vehicleRepository.findById(booking.getVehicleId())
-                .ifPresent(booking::setVehicle);
+        if (booking.getVehicleId() > 0L) {
+            vehicleRepository.findById(booking.getVehicleId())
+                    .ifPresent(booking::setVehicle);
+        }
+        if (userRepository != null && booking.getUserId() > 0L) {
+            userRepository.findById(booking.getUserId()).ifPresent(user -> {
+                booking.setClientName(user.getFullName());
+                booking.setClientEmail(user.getEmail());
+            });
+        }
     }
 }

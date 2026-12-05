@@ -5,8 +5,9 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tn.jakloc.model.Reservation;
-import tn.jakloc.service.ReservationService;
+import tn.jakloc.model.Booking;
+import tn.jakloc.model.BookingStatus;
+import tn.jakloc.service.BookingService;
 import tn.jakloc.util.AppConstants;
 
 import java.io.IOException;
@@ -20,14 +21,15 @@ public class AdminDashboardServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String VIEW = "/WEB-INF/views/admin/dashboard.jsp";
 
-    private ReservationService reservationService;
+    private BookingService bookingService;
 
     @Override
     public void init() throws ServletException {
-        Object rs = getServletContext().getAttribute(AppConstants.RESERVATION_SERVICE);
-        if (rs instanceof ReservationService) {
-            reservationService = (ReservationService) rs;
+        Object bs = getServletContext().getAttribute(AppConstants.BOOKING_SERVICE);
+        if (!(bs instanceof BookingService)) {
+            throw new ServletException("BookingService not available.");
         }
+        bookingService = (BookingService) bs;
     }
 
     @Override
@@ -35,31 +37,25 @@ public class AdminDashboardServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String filter = request.getParameter("filter");
-        if (filter == null || filter.isBlank()) filter = "all";
-
-        List<Reservation> reservations;
-        if (reservationService == null) {
-            reservations = List.of();
-        } else {
-            reservations = switch (filter) {
-                case "pending"   -> reservationService.getAll().stream()
-                        .filter(r -> "PENDING".equals(r.getStatus())).toList();
-                case "confirmed" -> reservationService.getAll().stream()
-                        .filter(r -> "CONFIRMED".equals(r.getStatus())).toList();
-                case "rejected"  -> reservationService.getAll().stream()
-                        .filter(r -> "REJECTED".equals(r.getStatus())).toList();
-                default          -> reservationService.getAll();
-            };
+        if (filter == null || filter.isBlank()) {
+            filter = "all";
         }
 
+        List<Booking> all = bookingService.listAll();
+        List<Booking> filtered = switch (filter) {
+            case "pending"   -> all.stream().filter(b -> b.getStatus() == BookingStatus.PENDING).toList();
+            case "confirmed" -> all.stream().filter(b -> b.getStatus() == BookingStatus.CONFIRMED).toList();
+            case "rejected"  -> all.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED).toList();
+            default          -> all;
+        };
+
         Map<String, Long> stats = new LinkedHashMap<>();
-        List<Reservation> all = reservationService == null ? List.of() : reservationService.getAll();
-        stats.put("pending",   all.stream().filter(r -> "PENDING".equals(r.getStatus())).count());
-        stats.put("confirmed", all.stream().filter(r -> "CONFIRMED".equals(r.getStatus())).count());
-        stats.put("rejected",  all.stream().filter(r -> "REJECTED".equals(r.getStatus())).count());
+        stats.put("pending",   all.stream().filter(b -> b.getStatus() == BookingStatus.PENDING).count());
+        stats.put("confirmed", all.stream().filter(b -> b.getStatus() == BookingStatus.CONFIRMED).count());
+        stats.put("rejected",  all.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED).count());
         stats.put("total",     (long) all.size());
 
-        request.setAttribute("reservations", reservations);
+        request.setAttribute("bookings", filtered);
         request.setAttribute("stats", stats);
         request.setAttribute("activeFilter", filter);
         request.getRequestDispatcher(VIEW).forward(request, response);

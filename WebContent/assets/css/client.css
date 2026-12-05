@@ -240,35 +240,6 @@
     }
 }
 
-/* Honest empty states ---------------------------------------------------- */
-
-.placeholder-card {
-    background: #ffffff;
-    border: 1px dashed var(--surface-container-high);
-    border-radius: var(--radius-lg);
-    padding: clamp(2rem, 5vw, 3.25rem);
-    text-align: center;
-    box-shadow: var(--shadow-card);
-}
-
-.placeholder-card .status-pill {
-    margin-top: 0;
-}
-
-.placeholder-card h2 {
-    margin-top: 1rem;
-    font-size: 1.3rem;
-    letter-spacing: -0.02em;
-}
-
-.placeholder-card p {
-    margin: 0.6rem auto 0;
-    max-width: 38rem;
-    color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.65;
-}
-
 /* Footer ----------------------------------------------------------------- */
 
 .client-footer {
@@ -1038,13 +1009,6 @@
     width: 0.95rem;
     height: 0.95rem;
     color: var(--primary-ink);
-}
-
-.vehicle-card__unavailable {
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-align: right;
 }
 
 .empty-state {
@@ -2019,7 +1983,8 @@
     color: var(--on-surface-variant);
 }
 
-.booking-status--cancelled {
+.booking-status--cancelled,
+.booking-status--rejected {
     background: var(--error-bg);
     color: var(--error);
 }

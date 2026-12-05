@@ -50,4 +50,9 @@ public class InMemoryVehicleRepository implements VehicleRepository {
         vehiclesById.put(vehicle.getId(), vehicle);
         return vehicle;
     }
+
+    @Override
+    public void delete(long id) {
+        vehiclesById.remove(id);
+    }
 }

@@ -68,6 +68,18 @@ public class VehicleService {
                 .orElse(null);
     }
 
+    public List<Vehicle> findAll() {
+        return vehicleRepository.findAll();
+    }
+
+    public Vehicle save(Vehicle vehicle) {
+        return vehicleRepository.save(vehicle);
+    }
+
+    public void delete(long id) {
+        vehicleRepository.delete(id);
+    }
+
     private boolean matches(Vehicle vehicle, VehicleFilter filter) {
         String query = filter.getQuery();
         if (query != null && !query.isBlank()) {

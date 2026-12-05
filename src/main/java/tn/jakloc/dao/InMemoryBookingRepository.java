@@ -28,6 +28,13 @@ public class InMemoryBookingRepository implements BookingRepository {
     private final AtomicLong nextId = new AtomicLong();
 
     @Override
+    public List<Booking> findAll() {
+        return bookingsById.values().stream()
+                .sorted(NEWEST_FIRST)
+                .toList();
+    }
+
+    @Override
     public List<Booking> findByUserId(long userId) {
         return bookingsById.values().stream()
                 .filter(booking -> booking.getUserId() == userId)

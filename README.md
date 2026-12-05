@@ -236,7 +236,7 @@ lost on restart and only the two demo accounts are recreated.
 | Area | Entry URL | Email | Password |
 | --- | --- | --- | --- |
 | Admin | `/admin/dashboard` | `admin@jakloc.tn` | `Admin@123` |
-| Client | `/client/dashboard` | `client@jakloc.tn` | `Client@` |
+| Client | `/client/dashboard` | `client@jakloc.tn` | `Client@123` |
 
 How to sign in:
 

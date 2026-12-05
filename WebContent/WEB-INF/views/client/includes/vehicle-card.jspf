@@ -9,9 +9,16 @@
 
         <c:choose>
             <c:when test="${not empty vehicle.imageUrl}">
+                <c:set var="cardImageSrc" value="${vehicle.imageUrl}" />
+                <c:if test="${fn:startsWith(vehicle.imageUrl, '/') and not fn:startsWith(vehicle.imageUrl, '//') and (empty ctx or not fn:startsWith(vehicle.imageUrl, ctx))}">
+                    <c:set var="cardImageSrc" value="${ctx}${vehicle.imageUrl}" />
+                </c:if>
                 <img class="vehicle-card__image"
-                     src="<c:out value='${vehicle.imageUrl}'/>"
+                     src="${fn:escapeXml(cardImageSrc)}"
                      alt="<c:out value='${vehicle.displayName}'/>"
+                     referrerpolicy="no-referrer"
+                     data-fallback-src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                     data-fallback-class="vehicle-card__image--placeholder"
                      width="800"
                      height="500"
                      loading="lazy">

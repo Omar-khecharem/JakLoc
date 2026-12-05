@@ -15,4 +15,6 @@ public interface VehicleRepository {
     List<Vehicle> findByStatus(VehicleStatus status);
 
     Vehicle save(Vehicle vehicle);
+
+    void delete(long id);
 }

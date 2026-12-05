@@ -130,7 +130,31 @@
         });
     }
 
+    function setupImageFallbacks() {
+        var images = document.querySelectorAll("img[data-fallback-src]");
+        Array.prototype.forEach.call(images, function (img) {
+            function applyFallback() {
+                var fallback = img.getAttribute("data-fallback-src");
+                if (!fallback || img.getAttribute("data-fallback-applied") === "true") {
+                    return;
+                }
+                img.setAttribute("data-fallback-applied", "true");
+                img.src = fallback;
+                var cls = img.getAttribute("data-fallback-class");
+                if (cls) {
+                    img.classList.add(cls);
+                }
+            }
+
+            img.addEventListener("error", applyFallback);
+            if (img.complete && img.naturalWidth === 0) {
+                applyFallback();
+            }
+        });
+    }
+
     setupVehicleFilters();
     setupBookingForm();
     setupConfirmationForms();
+    setupImageFallbacks();
 })();

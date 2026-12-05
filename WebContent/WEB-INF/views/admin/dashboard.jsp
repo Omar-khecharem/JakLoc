@@ -30,8 +30,7 @@
     </a>
     <nav class="ac-nav" aria-label="Administration">
       <a class="ac-nav-item is-active" href="${ctx}/admin/dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
-      <span class="ac-nav-item is-disabled" title="Coming soon"><span class="material-symbols-outlined">car_rental</span>Vehicle Registry<em class="ac-soon">soon</em></span>
-      <span class="ac-nav-item is-disabled" title="Coming soon"><span class="material-symbols-outlined">calendar_month</span>Reservations<em class="ac-soon">soon</em></span>
+      <a class="ac-nav-item" href="${ctx}/admin/vehicles"><span class="material-symbols-outlined">car_rental</span>Vehicle Registry</a>
     </nav>
   </aside>
 
@@ -77,7 +76,7 @@
 
     <section class="ac-grid" aria-label="Rental requests">
       <c:choose>
-        <c:when test="${empty reservations}">
+        <c:when test="${empty bookings}">
           <div class="ac-empty">
             <span class="material-symbols-outlined" aria-hidden="true">inbox</span>
             <h2>No requests</h2>
@@ -85,49 +84,49 @@
           </div>
         </c:when>
         <c:otherwise>
-          <c:forEach var="r" items="${reservations}">
+          <c:forEach var="b" items="${bookings}">
             <article class="ac-card">
               <div class="ac-card-head">
-                <span class="ac-avatar" aria-hidden="true"><c:out value="${r.initials}" /></span>
+                <span class="ac-avatar" aria-hidden="true"><c:out value="${b.initials}" /></span>
                 <div class="ac-id">
-                  <p class="ac-name"><c:out value="${r.clientName}" /></p>
-                  <small><c:out value="${r.clientEmail}" /></small>
+                  <p class="ac-name"><c:out value="${b.clientName}" /></p>
+                  <small><c:out value="${b.clientEmail}" /></small>
                 </div>
                 <span class="ac-status"
-                      data-tone="${r.status eq 'CONFIRMED' ? 'validated' : r.status eq 'REJECTED' ? 'flagged' : 'pending'}">
-                  <c:out value="${r.status}" />
+                      data-tone="${b.status.name() eq 'CONFIRMED' or b.status.name() eq 'ACTIVE' or b.status.name() eq 'COMPLETED' ? 'validated' : (b.status.name() eq 'REJECTED' or b.status.name() eq 'CANCELLED') ? 'flagged' : 'pending'}">
+                  <c:out value="${b.status.name()}" />
                 </span>
               </div>
 
               <hr class="ac-divider">
 
               <div class="ac-vehicle">
-                <p class="ac-vehicle-name"><c:out value="${r.vehicleName}" /></p>
+                <p class="ac-vehicle-name"><c:out value="${b.vehicleDisplayName}" /></p>
               </div>
 
               <div class="ac-terms">
                 <span class="ac-term">
                   <span class="material-symbols-outlined">calendar_month</span>
-                  <c:out value="${r.startDate}" /> &rarr; <c:out value="${r.endDate}" />
-                  (<c:out value="${r.days}" /> days)
+                  <c:out value="${b.pickupDateLabel}" /> &rarr; <c:out value="${b.returnDateLabel}" />
+                  (<c:out value="${b.durationDays}" /> days)
                 </span>
                 <span class="ac-price">
-                  TND <fmt:formatNumber value="${r.totalPrice}" minFractionDigits="0" maxFractionDigits="0" />
+                  TND <fmt:formatNumber value="${b.totalAmount}" minFractionDigits="0" maxFractionDigits="0" />
                   <small>total</small>
                 </span>
               </div>
 
-              <c:if test="${r.status eq 'PENDING'}">
+              <c:if test="${b.status.name() eq 'PENDING'}">
                 <div class="ac-actions">
-                  <form method="post" action="${ctx}/admin/reservations/action" style="display:inline">
-                    <input type="hidden" name="id" value="${r.id}">
+                  <form method="post" action="${ctx}/admin/reservations/action">
+                    <input type="hidden" name="id" value="${b.id}">
                     <input type="hidden" name="action" value="approve">
                     <button type="submit" class="btn" data-kind="primary">
                       <span class="material-symbols-outlined">check</span>Approve
                     </button>
                   </form>
-                  <form method="post" action="${ctx}/admin/reservations/action" style="display:inline">
-                    <input type="hidden" name="id" value="${r.id}">
+                  <form method="post" action="${ctx}/admin/reservations/action">
+                    <input type="hidden" name="id" value="${b.id}">
                     <input type="hidden" name="action" value="reject">
                     <button type="submit" class="btn" data-kind="danger">
                       <span class="material-symbols-outlined">block</span>Reject
@@ -144,6 +143,5 @@
   </div>
 </div>
 
-<script src="${ctx}/assets/js/admin-console.js" defer></script>
 </body>
 </html>

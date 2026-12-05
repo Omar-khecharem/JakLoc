@@ -48,11 +48,7 @@ public final class AppConstants {
     public static final String CLIENT_PROFILE_PATH = "/client/profile";
     public static final String ADMIN_DASHBOARD_PATH = "/admin/dashboard";
     public static final String ADMIN_RESERVATION_ACTION_PATH = "/admin/reservations/action";
-    public static final String CLIENT_BOOKING_PATH = "/client/booking";
-
-    /** ServletContext attribute that holds the shared ReservationService. */
-    public static final String RESERVATION_SERVICE = "reservationService";
-    public static final String RESERVATION_REPOSITORY = "reservationRepository";
+    public static final String ADMIN_VEHICLES_PATH = "/admin/vehicles";
 
     /** Demo account created at application startup. Documented in README.md. */
     public static final String DEMO_ADMIN_EMAIL = "admin@jakloc.tn";

@@ -30,6 +30,12 @@ public class JdbcBookingRepository implements BookingRepository {
             + "total_amount, pickup_location, status, created_at";
 
     @Override
+    public List<Booking> findAll() {
+        String sql = "SELECT " + COLUMNS + " FROM bookings ORDER BY created_at DESC, id DESC";
+        return query(sql, null);
+    }
+
+    @Override
     public List<Booking> findByUserId(long userId) {
         String sql = "SELECT " + COLUMNS + " FROM bookings WHERE user_id = ? "
                 + "ORDER BY created_at DESC, id DESC";
@@ -72,11 +78,13 @@ public class JdbcBookingRepository implements BookingRepository {
         }
     }
 
-    private List<Booking> query(String sql, long id) {
+    private List<Booking> query(String sql, Long id) {
         List<Booking> bookings = new ArrayList<>();
         try (Connection connection = Database.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, id);
+            if (id != null) {
+                statement.setLong(1, id);
+            }
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     bookings.add(map(resultSet));

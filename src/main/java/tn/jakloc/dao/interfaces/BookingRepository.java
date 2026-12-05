@@ -13,6 +13,8 @@ import java.util.Optional;
  */
 public interface BookingRepository {
 
+    List<Booking> findAll();
+
     List<Booking> findByUserId(long userId);
 
     List<Booking> findByVehicleId(long vehicleId);

@@ -19,9 +19,16 @@
         <div class="vehicle-detail-media vehicle-card__media--${vehicle.category.cssClass}">
             <c:choose>
                 <c:when test="${not empty vehicle.imageUrl}">
+                    <c:set var="detailImageSrc" value="${vehicle.imageUrl}" />
+                    <c:if test="${fn:startsWith(vehicle.imageUrl, '/') and not fn:startsWith(vehicle.imageUrl, '//') and (empty ctx or not fn:startsWith(vehicle.imageUrl, ctx))}">
+                        <c:set var="detailImageSrc" value="${ctx}${vehicle.imageUrl}" />
+                    </c:if>
                     <img class="vehicle-detail-image"
-                         src="${fn:escapeXml(vehicle.imageUrl)}"
+                         src="${fn:escapeXml(detailImageSrc)}"
                          alt="${fn:escapeXml(vehicle.displayName)}"
+                         referrerpolicy="no-referrer"
+                         data-fallback-src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                         data-fallback-class="vehicle-detail-image--placeholder"
                          width="1200" height="800">
                 </c:when>
                 <c:otherwise>
@@ -284,43 +291,11 @@
                         Start the booking flow to select your rental dates and confirm the car.
                     </c:when>
                     <c:otherwise>
-                        <button class="btn btn-primary" type="button" disabled>Currently unavailable</button>
+                        <c:out value="${vehicle.status.description}" />
                     </c:otherwise>
                 </c:choose>
-
-                <form class="vehicle-detail-favorite"
-                      action="${ctx}/client/favorites"
-                      method="post">
-                    <input type="hidden" name="returnTo" value="${fn:escapeXml(favoriteReturnTo)}">
-                    <input type="hidden" name="vehicleId" value="${vehicle.id}">
-                    <c:choose>
-                        <c:when test="${isFavorite}">
-                            <input type="hidden" name="action" value="remove">
-                            <button class="btn btn-ghost" type="submit" aria-pressed="true">
-                                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
-                                          fill="currentColor" stroke="currentColor" stroke-width="1.6"
-                                          stroke-linejoin="round"/>
-                                </svg>
-                                Saved to favorites
-                            </button>
-                        </c:when>
-                        <c:otherwise>
-                            <input type="hidden" name="action" value="add">
-                            <button class="btn btn-ghost" type="submit" aria-pressed="false">
-                                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
-                                          fill="none" stroke="currentColor" stroke-width="1.6"
-                                          stroke-linejoin="round"/>
-                                </svg>
-                                Save to favorites
-                            </button>
-                        </c:otherwise>
-                    </c:choose>
-                </form>
-
-                <a class="btn btn-ghost" href="${ctx}/client/vehicles">Back to catalogue</a>
-            </div>
+            </p>
+        </div>
 
         <div class="vehicle-detail-cta__actions">
             <div class="vehicle-detail-cta__price">

@@ -41,8 +41,15 @@
                     <div class="booking-vehicle__media vehicle-card__media--${bookingVehicle.category.cssClass}">
                         <c:choose>
                             <c:when test="${not empty bookingVehicle.imageUrl}">
-                                <img src="${fn:escapeXml(bookingVehicle.imageUrl)}"
+                                <c:set var="bookingVehicleImageSrc" value="${bookingVehicle.imageUrl}" />
+                                <c:if test="${fn:startsWith(bookingVehicle.imageUrl, '/') and not fn:startsWith(bookingVehicle.imageUrl, '//') and (empty ctx or not fn:startsWith(bookingVehicle.imageUrl, ctx))}">
+                                    <c:set var="bookingVehicleImageSrc" value="${ctx}${bookingVehicle.imageUrl}" />
+                                </c:if>
+                                <img src="${fn:escapeXml(bookingVehicleImageSrc)}"
                                      alt="${fn:escapeXml(bookingVehicle.displayName)}"
+                                     referrerpolicy="no-referrer"
+                                     data-fallback-src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                                     data-fallback-class="booking-vehicle__placeholder"
                                      width="800" height="500">
                             </c:when>
                             <c:otherwise>
@@ -210,8 +217,15 @@
                                         <div class="booking-card__media vehicle-card__media--${booking.vehicle.category.cssClass}">
                                             <c:choose>
                                                 <c:when test="${not empty booking.vehicle.imageUrl}">
-                                                    <img src="${fn:escapeXml(booking.vehicle.imageUrl)}"
+                                                    <c:set var="bookingCardImageSrc" value="${booking.vehicle.imageUrl}" />
+                                                    <c:if test="${fn:startsWith(booking.vehicle.imageUrl, '/') and not fn:startsWith(booking.vehicle.imageUrl, '//') and (empty ctx or not fn:startsWith(booking.vehicle.imageUrl, ctx))}">
+                                                        <c:set var="bookingCardImageSrc" value="${ctx}${booking.vehicle.imageUrl}" />
+                                                    </c:if>
+                                                    <img src="${fn:escapeXml(bookingCardImageSrc)}"
                                                          alt="${fn:escapeXml(booking.vehicle.displayName)}"
+                                                         referrerpolicy="no-referrer"
+                                                         data-fallback-src="${ctx}/assets/images/vehicles/vehicle-placeholder.svg"
+                                                         data-fallback-class="booking-card__placeholder"
                                                          width="240" height="180">
                                                 </c:when>
                                                 <c:otherwise>

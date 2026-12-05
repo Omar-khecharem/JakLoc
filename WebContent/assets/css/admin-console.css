@@ -1,4 +1,4 @@
-/* Admin console: sample rental requests, three colored status stats, compact type, narrow sidebar. */
+/* Admin console: rental requests, three colored status stats, compact type, narrow sidebar. */
 
 /* Required by Material Symbols: the Google Fonts <link> only declares @font-face, this applies it. */
 .material-symbols-outlined {
@@ -46,9 +46,6 @@
 .ac-nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
 .ac-nav-item.is-active { background: var(--primary-container, #f5a623); color: var(--on-primary-container, #644000); }
 .ac-nav-item .material-symbols-outlined { font-size: 1.05rem; }
-.ac-nav-item.is-disabled { opacity: .45; cursor: default; }
-.ac-nav-item.is-disabled:hover { background: none; color: rgba(255,255,255,.72); }
-.ac-soon { margin-left: auto; font-style: normal; font-size: .58rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: rgba(255,255,255,.12); padding: .1rem .35rem; border-radius: var(--radius-pill, 9999px); }
 
 /* Main */
 .ac-main { padding: 1.25rem 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
@@ -86,28 +83,17 @@
 .ac-status[data-tone="flagged"] { background: var(--ac-bad-bg); color: var(--ac-bad); }
 .ac-divider { border: none; border-top: 1px solid var(--ac-outline-soft); margin: 0; }
 .ac-vehicle-name { font-weight: 700; font-size: .88rem; margin: 0; }
-.ac-vehicle-meta { color: var(--ac-muted); font-size: .74rem; margin: .05rem 0 0; }
 .ac-terms { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .76rem; }
 .ac-term { display: inline-flex; align-items: center; gap: .25rem; color: var(--on-surface-variant, #524534); }
 .ac-term .material-symbols-outlined { font-size: .95rem; }
 .ac-price { font-weight: 800; }
 .ac-price small { font-weight: 500; color: var(--ac-muted); }
-.ac-hold { display: inline-flex; align-items: center; gap: .2rem; font-weight: 600; }
-.ac-hold .material-symbols-outlined { font-size: .95rem; }
-.ac-hold[data-tone="ok"] { color: var(--ac-ok); }
-.ac-hold[data-tone="pending"] { color: var(--ac-pending); }
-.ac-docs { list-style: none; margin: 0; padding: .5rem .65rem; background: var(--surface-container, #f1ede8); border-radius: var(--radius-md, 1.5rem); display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .72rem; }
-.ac-doc-label { font-weight: 600; color: var(--ac-muted); }
-.ac-doc[data-tone="ok"] { color: var(--ac-ok); }
-.ac-doc[data-tone="warn"] { color: var(--ac-pending); }
-.ac-doc[data-tone="bad"] { color: var(--ac-bad); }
 .ac-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: auto; }
+.ac-actions form, .ac-row-actions form { display: inline-flex; margin: 0; }
 .ac-actions .btn { display: inline-flex; align-items: center; gap: .3rem; border-radius: var(--radius-pill, 9999px); padding: .5rem .9rem; font-weight: 700; font-size: .78rem; border: none; cursor: pointer; }
 .ac-actions .material-symbols-outlined { font-size: 1rem; }
 .ac-actions .btn[data-kind="primary"] { background: var(--primary-container, #f5a623); color: var(--on-primary-container, #644000); }
-.ac-actions .btn[data-kind="ghost"] { background: transparent; border: 1.5px solid var(--ac-outline-soft); color: var(--charcoal, #1e2124); }
 .ac-actions .btn[data-kind="danger"] { background: var(--charcoal, #1e2124); color: #fff; }
-.ac-note { font-size: .7rem; color: var(--ac-muted); margin: .1rem 0 0; }
 
 /* Empty state */
 .ac-empty { grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; background: var(--ac-card); border: 1px dashed var(--ac-outline-soft); border-radius: var(--radius-lg, 2rem); color: var(--ac-muted); }
@@ -121,3 +107,36 @@
   .ac-sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .ac-stats { grid-template-columns: 1fr; }
 }
+
+/* Vehicle registry: table */
+.ac-table-wrap { background: var(--ac-card); border: 1px solid var(--ac-outline-soft); border-radius: var(--radius-lg, 2rem); overflow: hidden; box-shadow: var(--ac-shadow-2); }
+.ac-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.ac-table thead { background: var(--surface-container, #f1ede8); }
+.ac-table th { padding: .6rem .9rem; text-align: left; font-weight: 700; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ac-muted); white-space: nowrap; }
+.ac-table td { padding: .6rem .9rem; border-top: 1px solid var(--ac-outline-soft); vertical-align: middle; }
+.ac-table tbody tr:hover { background: var(--surface-container, #f1ede8); }
+.ac-row-actions { display: flex; align-items: center; gap: .35rem; }
+.ac-select-sm { font-size: .72rem; padding: .25rem .4rem; border: 1px solid var(--ac-outline-soft); border-radius: var(--radius-pill, 9999px); background: var(--surface-container, #f1ede8); cursor: pointer; }
+
+/* Vehicle registry: form */
+.ac-form-wrap { background: var(--ac-card); border: 1px solid var(--ac-outline-soft); border-radius: var(--radius-lg, 2rem); padding: 1.5rem; box-shadow: var(--ac-shadow-2); }
+.ac-form { display: flex; flex-direction: column; gap: 1rem; }
+.ac-form-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.ac-field { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 160px; }
+.ac-field--wide { flex: 2 1 260px; }
+.ac-field label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ac-muted); }
+.ac-field input, .ac-field select, .ac-field textarea { padding: .5rem .75rem; border: 1px solid var(--ac-outline-soft); border-radius: var(--radius-md, 1.5rem); font-size: .82rem; font-family: inherit; background: var(--surface-container, #f1ede8); width: 100%; box-sizing: border-box; }
+.ac-field textarea { resize: vertical; }
+.ac-form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+
+/* Alerts */
+.ac-alert { padding: .65rem 1rem; border-radius: var(--radius-md, 1.5rem); font-size: .8rem; font-weight: 600; }
+.ac-alert--success { background: var(--ac-ok-bg); color: var(--ac-ok); }
+.ac-alert--error   { background: var(--ac-bad-bg); color: var(--ac-bad); }
+
+/* Global btn overrides for admin density */
+.btn { display: inline-flex; align-items: center; gap: .3rem; border-radius: var(--radius-pill, 9999px); padding: .5rem .9rem; font-weight: 700; font-size: .78rem; border: none; cursor: pointer; text-decoration: none; font-family: inherit; }
+.btn[data-kind="primary"] { background: var(--primary-container, #f5a623); color: var(--on-primary-container, #644000); }
+.btn[data-kind="danger"]  { background: var(--charcoal, #1e2124); color: #fff; }
+.btn.btn-ghost { background: transparent; border: 1.5px solid var(--ac-outline-soft); color: var(--charcoal, #1e2124); }
+.btn.btn-sm { padding: .3rem .65rem; font-size: .72rem; }

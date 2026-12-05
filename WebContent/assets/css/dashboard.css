@@ -169,19 +169,6 @@
     line-height: 1.65;
 }
 
-.info-card .tag {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.35rem 0.7rem;
-    border-radius: var(--radius-pill);
-    background: var(--surface-container);
-    color: var(--on-surface-variant);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
 @media (max-width: 720px) {
     .topbar {
         flex-direction: column;

@@ -10,7 +10,9 @@ public enum BookingStatus {
     COMPLETED("Completed", "completed",
             "This rental has been completed."),
     CANCELLED("Cancelled", "cancelled",
-            "This booking was cancelled.");
+            "This booking was cancelled."),
+    REJECTED("Rejected", "rejected",
+            "This booking request was declined.");
 
     private final String label;
     private final String cssClass;

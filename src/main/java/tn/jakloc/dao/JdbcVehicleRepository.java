@@ -92,7 +92,7 @@ public class JdbcVehicleRepository implements VehicleRepository {
             if (vehicle.getId() == 0L) {
                 return insert(vehicle);
             }
-            return update(vehicle);
+            return update0(vehicle);
         } catch (SQLException ex) {
             throw new IllegalStateException("Could not save vehicle.", ex);
         }
@@ -116,7 +116,19 @@ public class JdbcVehicleRepository implements VehicleRepository {
         }
     }
 
-    private Vehicle update(Vehicle vehicle) throws SQLException {
+    @Override
+    public void delete(long id) {
+        String sql = "DELETE FROM vehicles WHERE id = ?";
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            statement.executeUpdate();
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Could not delete vehicle.", ex);
+        }
+    }
+
+    private Vehicle update0(Vehicle vehicle) throws SQLException {
         String sql = "UPDATE vehicles SET brand = ?, model = ?, category = ?, transmission = ?, "
                 + "fuel_type = ?, model_year = ?, seats = ?, doors = ?, daily_rate = ?, "
                 + "mileage = ?, location = ?, image_url = ?, description = ?, status = ?, "

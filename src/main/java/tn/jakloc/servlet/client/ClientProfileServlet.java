@@ -1,10 +1,13 @@
 package tn.jakloc.servlet.client;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
+import tn.jakloc.exception.AvatarException;
 import tn.jakloc.exception.DuplicateEmailException;
 import tn.jakloc.model.User;
 import tn.jakloc.service.AuthService;
@@ -13,18 +16,24 @@ import tn.jakloc.util.SessionUtil;
 import tn.jakloc.util.ValidationUtil;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * Client profile route.
  *
- * <p>GET renders the signed-in user's details. POST updates either the
- * personal information form or the password form, depending on the hidden
- * {@code action} field. Validation happens here; persistence and password
- * rules live in {@link AuthService}.</p>
+ * <p>GET renders the signed-in user's details. POST updates the personal
+ * information form, the password form, or the avatar upload form depending
+ * on the {@code action} field. Validation happens here; persistence and
+ * file/password rules live in {@link AuthService}.</p>
  */
 @WebServlet(name = "ClientProfileServlet", urlPatterns = AppConstants.CLIENT_PROFILE_PATH)
+@MultipartConfig(
+        fileSizeThreshold = 1024 * 1024,          // 1 MB in memory before spooling to disk
+        maxFileSize = AppConstants.MAX_AVATAR_BYTES,
+        maxRequestSize = AppConstants.MAX_AVATAR_BYTES + 1024 * 64
+)
 public class ClientProfileServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -57,8 +66,35 @@ public class ClientProfileServlet extends HttpServlet {
         String action = ValidationUtil.trimToEmpty(request.getParameter("action"));
         if ("password".equals(action)) {
             handlePasswordChange(request, response, user);
+        } else if ("avatar".equals(action)) {
+            handleAvatarUpload(request, response, user);
         } else {
             handleProfileUpdate(request, response, user);
+        }
+    }
+
+    private void handleAvatarUpload(HttpServletRequest request, HttpServletResponse response, User user)
+            throws ServletException, IOException {
+
+        Part avatarPart;
+        try {
+            avatarPart = request.getPart("avatar");
+        } catch (IllegalStateException ex) {
+            // Container rejected the request before reading parts because maxFileSize/maxRequestSize was exceeded
+            showAvatarError(request, response, "The image must be 2 MB or smaller.");
+            return;
+        }
+
+        if (avatarPart == null || avatarPart.getSize() <= 0) {
+            showAvatarError(request, response, "Choose an image first.");
+            return;
+        }
+
+        try (InputStream in = avatarPart.getInputStream()) {
+            authService.updateAvatar(user, in, avatarPart.getContentType(), avatarPart.getSize());
+            response.sendRedirect(request.getContextPath() + AppConstants.CLIENT_PROFILE_PATH + "?avatarUpdated=1");
+        } catch (AvatarException ex) {
+            showAvatarError(request, response, ex.getMessage());
         }
     }
 
@@ -140,6 +176,12 @@ public class ClientProfileServlet extends HttpServlet {
         }
 
         response.sendRedirect(request.getContextPath() + AppConstants.CLIENT_PROFILE_PATH + "?passwordUpdated=1");
+    }
+
+    private void showAvatarError(HttpServletRequest request, HttpServletResponse response, String message)
+            throws ServletException, IOException {
+        request.setAttribute("avatarError", message);
+        request.getRequestDispatcher(VIEW).forward(request, response);
     }
 
     private void showProfileForm(HttpServletRequest request, HttpServletResponse response,

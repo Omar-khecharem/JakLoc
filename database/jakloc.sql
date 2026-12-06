@@ -7,6 +7,7 @@ USE jakloc;
 CREATE TABLE IF NOT EXISTS users (
     id            BIGINT       NOT NULL AUTO_INCREMENT,
     full_name     VARCHAR(80)  NOT NULL,
+    avatar        VARCHAR(100) NULL,
     email         VARCHAR(254) NOT NULL,
     password_hash VARCHAR(100) NOT NULL,
     phone         VARCHAR(20)  NOT NULL DEFAULT '',

@@ -34,6 +34,15 @@ public class Booking implements Serializable {
     private String pickupLocation;
     private BookingStatus status;
     private LocalDateTime createdAt;
+    private String clientAvatarFilename;
+
+    public String getClientAvatarFilename() {
+        return clientAvatarFilename;
+    }
+
+    public void setClientAvatarFilename(String clientAvatarFilename) {
+        this.clientAvatarFilename = clientAvatarFilename;
+    }
 
     public Booking() {
     }

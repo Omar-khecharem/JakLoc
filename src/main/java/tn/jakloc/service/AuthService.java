@@ -1,14 +1,22 @@
 package tn.jakloc.service;
 
 import tn.jakloc.dao.interfaces.UserRepository;
+import tn.jakloc.exception.AvatarException;
 import tn.jakloc.exception.DuplicateEmailException;
 import tn.jakloc.model.Role;
 import tn.jakloc.model.User;
+import tn.jakloc.util.AppConstants;
 import tn.jakloc.util.PasswordUtil;
 import tn.jakloc.util.ValidationUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Authentication business logic.
@@ -20,9 +28,16 @@ import java.util.Optional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final Path avatarDir;
 
     public AuthService(UserRepository userRepository) {
+        this(userRepository, Paths.get(System.getProperty("user.home"), "jakloc")
+                .resolve(AppConstants.AVATAR_UPLOAD_DIR));
+    }
+
+    public AuthService(UserRepository userRepository, Path avatarDir) {
         this.userRepository = userRepository;
+        this.avatarDir = avatarDir.toAbsolutePath().normalize();
     }
 
     /**
@@ -146,5 +161,106 @@ public class AuthService {
             throw ex;
         }
         return true;
+    }
+
+    /** Folder where profile pictures are stored. Shared with the servlet that serves them. */
+    public Path getAvatarDir() {
+        return avatarDir;
+    }
+
+    /**
+     * Validates and stores a new profile picture, then removes the previous file.
+     *
+     * <p>Order matters: the new file is written first, then the database is
+     * updated, and the old file is deleted last. If a step fails, the user
+     * keeps a working picture and no orphan file is left behind.</p>
+     *
+     * @return the stored file name
+     * @throws AvatarException when the image is missing, too large, not a
+     *         JPG/PNG/WebP, or cannot be saved
+     */
+    public String updateAvatar(User user, InputStream in, String contentType, long size)
+            throws AvatarException {
+
+        if (user == null) {
+            throw new IllegalArgumentException("User must not be null.");
+        }
+        if (in == null || size <= 0) {
+            throw new AvatarException("Choose an image first.");
+        }
+        if (size > AppConstants.MAX_AVATAR_BYTES) {
+            throw new AvatarException("The image must be 2 MB or smaller.");
+        }
+        if (contentType == null || !AppConstants.ALLOWED_AVATAR_TYPES.contains(contentType)) {
+            throw new AvatarException("Only JPG, PNG or WebP images are allowed.");
+        }
+
+        byte[] data;
+        try {
+            // Read one byte more than the limit so an oversized upload is detected.
+            data = in.readNBytes((int) AppConstants.MAX_AVATAR_BYTES + 1);
+        } catch (IOException ex) {
+            throw new AvatarException("The image could not be read.", ex);
+        }
+        if (data.length > AppConstants.MAX_AVATAR_BYTES) {
+            throw new AvatarException("The image must be 2 MB or smaller.");
+        }
+
+        // The declared content type can be faked, so check the real content too.
+        String extension = detectExtension(data);
+        if (extension == null) {
+            throw new AvatarException("That file is not a valid JPG, PNG or WebP image.");
+        }
+
+        String newName = user.getId() + "-" + UUID.randomUUID() + extension;
+        try {
+            Files.createDirectories(avatarDir);
+            Files.write(avatarDir.resolve(newName), data);
+        } catch (IOException ex) {
+            throw new AvatarException("The image could not be saved.", ex);
+        }
+
+        String oldName = user.getAvatarFilename();
+        try {
+            userRepository.updateAvatar(user.getId(), newName);
+        } catch (RuntimeException ex) {
+            deleteAvatarFile(newName);   // database failed: do not leave an orphan file
+            throw ex;
+        }
+
+        user.setAvatarFilename(newName); // keep the session copy up to date
+        deleteAvatarFile(oldName);       // only after the database points to the new file
+        return newName;
+    }
+
+    private void deleteAvatarFile(String name) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        Path file = avatarDir.resolve(name).normalize();
+        if (!file.startsWith(avatarDir)) {
+            return; // never delete outside the avatar folder
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException ignored) {
+            // A leftover file is not worth failing the upload.
+        }
+    }
+
+    private static String detectExtension(byte[] d) {
+        if (d.length > 12) {
+            if ((d[0] & 0xFF) == 0xFF && (d[1] & 0xFF) == 0xD8 && (d[2] & 0xFF) == 0xFF) {
+                return ".jpg";
+            }
+            if ((d[0] & 0xFF) == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G') {
+                return ".png";
+            }
+            if (d[0] == 'R' && d[1] == 'I' && d[2] == 'F' && d[3] == 'F'
+                    && d[8] == 'W' && d[9] == 'E' && d[10] == 'B' && d[11] == 'P') {
+                return ".webp";
+            }
+        }
+        return null;
     }
 }

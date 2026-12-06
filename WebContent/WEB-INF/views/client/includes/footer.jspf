@@ -10,5 +10,19 @@
     </div>
 </footer>
 <script src="${ctx}/assets/js/client.js" defer></script>
+<script>
+document.addEventListener("click", (e) => {
+    const wrap = e.target.closest("[data-notif-wrap]");
+    const toggle = e.target.closest("[data-notif-toggle]");
+    document.querySelectorAll("[data-notif-wrap]").forEach((el) => {
+        const panel = el.querySelector("[data-notif-panel]");
+        const btn = el.querySelector("[data-notif-toggle]");
+        if (!panel || !btn) return;
+        const shouldOpen = toggle && el === wrap ? panel.hidden : false;
+        panel.hidden = !shouldOpen;
+        btn.setAttribute("aria-expanded", String(shouldOpen));
+    });
+});
+</script>
 </body>
 </html>

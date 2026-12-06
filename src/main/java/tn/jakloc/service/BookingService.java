@@ -241,6 +241,7 @@ public class BookingService {
             userRepository.findById(booking.getUserId()).ifPresent(user -> {
                 booking.setClientName(user.getFullName());
                 booking.setClientEmail(user.getEmail());
+                booking.setClientAvatarFilename(user.getAvatarFilename());
             });
         }
     }

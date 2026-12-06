@@ -4,9 +4,10 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 <c:set var="pageTitle" value="Profile" />
 <c:set var="activeNav" value="profile" />
-<c:set var="formFullName" value="${profileFullName != null ? profileFullName : sessionScope.authenticatedUser.fullName}" />
-<c:set var="formEmail" value="${profileEmail != null ? profileEmail : sessionScope.authenticatedUser.email}" />
-<c:set var="formPhone" value="${profilePhone != null ? profilePhone : sessionScope.authenticatedUser.phone}" />
+<c:set var="currentUser" value="${sessionScope.authenticatedUser}" />
+<c:set var="formFullName" value="${profileFullName != null ? profileFullName : currentUser.fullName}" />
+<c:set var="formEmail" value="${profileEmail != null ? profileEmail : currentUser.email}" />
+<c:set var="formPhone" value="${profilePhone != null ? profilePhone : currentUser.phone}" />
 <%@ include file="/WEB-INF/views/client/includes/head.jspf" %>
 <%@ include file="/WEB-INF/views/client/includes/header.jspf" %>
 
@@ -20,8 +21,11 @@
         </p>
     </section>
 
-    <c:if test="${param.updated eq '1' or param.passwordUpdated eq '1'}">
+    <c:if test="${param.updated eq '1' or param.passwordUpdated eq '1' or param.avatarUpdated eq '1'}">
         <div class="profile-alerts" aria-live="polite">
+            <c:if test="${param.avatarUpdated eq '1'}">
+                <div class="alert alert-success" role="status">Your profile picture has been updated.</div>
+            </c:if>
             <c:if test="${param.updated eq '1'}">
                 <div class="alert alert-success" role="status">Your profile has been updated.</div>
             </c:if>
@@ -33,6 +37,69 @@
 
     <div class="profile-layout">
         <div class="profile-main">
+
+            <section class="info-card profile-card" aria-labelledby="profile-avatar-title">
+                <p class="eyebrow">Profile picture</p>
+                <h2 id="profile-avatar-title">Avatar</h2>
+                <p>Upload a JPG, PNG, or WebP image (max 2 MB).</p>
+
+                <c:if test="${not empty avatarError}">
+                    <div class="alert alert-error profile-form-alert" role="alert">
+                        <p><c:out value="${avatarError}" /></p>
+                    </div>
+                </c:if>
+
+                <form class="profile-form"
+                      action="${ctx}/client/profile"
+                      method="post"
+                      enctype="multipart/form-data"
+                      novalidate>
+                    <input type="hidden" name="action" value="avatar">
+
+                    <div class="profile-avatar-preview" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <c:choose>
+                            <c:when test="${not empty currentUser.avatarFilename}">
+                                <img src="${ctx}/uploads/avatars/${fn:escapeXml(currentUser.avatarFilename)}"
+                                     alt="${fn:escapeXml(currentUser.fullName)}"
+                                     width="72"
+                                     height="72"
+                                     style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover;">
+                            </c:when>
+                            <c:otherwise>
+                                <div class="avatar-fallback"
+                                     aria-hidden="true"
+                                     style="width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.5rem; background: var(--surface-2, #e2e8f0); color: var(--text-1, #0f172a);">
+                                    <c:out value="${fn:toUpperCase(fn:substring(currentUser.fullName, 0, 1))}" />
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+
+                        <div class="field" style="flex: 1; margin: 0;">
+                            <label for="avatar">Choose image</label>
+                            <input class="input"
+                                   type="file"
+                                   id="avatar"
+                                   name="avatar"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   required
+                                   aria-invalid="${not empty avatarError ? 'true' : 'false'}"
+                                   aria-describedby="${not empty avatarError ? 'avatar-error' : 'avatar-hint'}">
+                            <c:choose>
+                                <c:when test="${not empty avatarError}">
+                                    <p class="field-error" id="avatar-error"><c:out value="${avatarError}" /></p>
+                                </c:when>
+                                <c:otherwise>
+                                    <p class="field-hint" id="avatar-hint">JPG, PNG, or WebP up to 2 MB.</p>
+                                </c:otherwise>
+                            </c:choose>
+                        </div>
+                    </div>
+
+                    <div class="profile-form__actions">
+                        <button class="btn btn-primary" type="submit">Upload avatar</button>
+                    </div>
+                </form>
+            </section>
 
             <section class="info-card profile-card" aria-labelledby="profile-details-title">
                 <p class="eyebrow">Personal information</p>
@@ -208,14 +275,14 @@
             <dl class="account-list">
                 <div>
                     <dt>Account type</dt>
-                    <dd><c:out value="${sessionScope.authenticatedUser.role}" /></dd>
+                    <dd><c:out value="${currentUser.role}" /></dd>
                 </div>
                 <div>
                     <dt>Member since</dt>
                     <dd>
                         <c:choose>
-                            <c:when test="${not empty sessionScope.authenticatedUser.createdAt}">
-                                <c:out value="${fn:substring(sessionScope.authenticatedUser.createdAt, 0, 10)}" />
+                            <c:when test="${not empty currentUser.createdAt}">
+                                <c:out value="${fn:substring(currentUser.createdAt, 0, 10)}" />
                             </c:when>
                             <c:otherwise>&mdash;</c:otherwise>
                         </c:choose>
@@ -223,7 +290,7 @@
                 </div>
                 <div>
                     <dt>Email</dt>
-                    <dd><c:out value="${sessionScope.authenticatedUser.email}" /></dd>
+                    <dd><c:out value="${currentUser.email}" /></dd>
                 </div>
             </dl>
             <p class="field-hint">

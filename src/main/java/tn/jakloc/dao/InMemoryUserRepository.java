@@ -73,4 +73,12 @@ public class InMemoryUserRepository implements UserRepository {
         usersById.put(user.getId(), user);
         return user;
     }
+
+    @Override
+    public void updateAvatar(long userId, String avatarFilename) {
+        usersById.computeIfPresent(userId, (id, user) -> {
+            user.setAvatarFilename(avatarFilename);
+            return user;
+        });
+    }
 }

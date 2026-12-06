@@ -87,7 +87,18 @@
           <c:forEach var="b" items="${bookings}">
             <article class="ac-card">
               <div class="ac-card-head">
-                <span class="ac-avatar" aria-hidden="true"><c:out value="${b.initials}" /></span>
+                <span class="ac-avatar" aria-hidden="true">
+				  <c:choose>
+				    <c:when test="${not empty b.clientAvatarFilename}">
+				      <img src="${ctx}/uploads/avatars/${fn:escapeXml(b.clientAvatarFilename)}"
+				           alt=""
+				           style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+				    </c:when>
+				    <c:otherwise>
+				      <c:out value="${b.initials}" />
+				    </c:otherwise>
+				  </c:choose>
+				</span>
                 <div class="ac-id">
                   <p class="ac-name"><c:out value="${b.clientName}" /></p>
                   <small><c:out value="${b.clientEmail}" /></small>

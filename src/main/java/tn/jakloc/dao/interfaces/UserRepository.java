@@ -20,6 +20,7 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
 
     List<User> findAll();
+    void updateAvatar(long userId, String avatarFilename);
 
     boolean existsByEmail(String email);
 

@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import tn.jakloc.dao.AdminAnalyticsDao;
 import tn.jakloc.model.Booking;
 import tn.jakloc.model.BookingStatus;
 import tn.jakloc.service.BookingService;
@@ -35,6 +36,8 @@ public class AdminDashboardServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+    	AdminAnalyticsDao analyticsDao = new AdminAnalyticsDao();
+    	request.setAttribute("analytics", analyticsDao.loadDashboardAnalytics());
 
         String filter = request.getParameter("filter");
         if (filter == null || filter.isBlank()) {

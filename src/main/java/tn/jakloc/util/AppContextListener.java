@@ -25,6 +25,11 @@ import tn.jakloc.service.BookingService;
 import tn.jakloc.service.FavoriteService;
 import tn.jakloc.service.VehicleService;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDateTime;
 
 /**
@@ -50,6 +55,7 @@ public class AppContextListener implements ServletContextListener {
         boolean persistent = true;
 
         try {
+            ensureUserAvatarColumn();
             userRepository = new JdbcUserRepository();
             vehicleRepository = new JdbcVehicleRepository();
             // Touch both tables so a missing database or schema triggers the fallback.
@@ -124,6 +130,23 @@ public class AppContextListener implements ServletContextListener {
     @Override
     public void contextDestroyed(ServletContextEvent event) {
         // Nothing to release: connections are opened per operation.
+    }
+
+    private void ensureUserAvatarColumn() {
+        String checkSql = "SELECT 1 FROM information_schema.COLUMNS "
+                + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'avatar'";
+        String alterSql = "ALTER TABLE users ADD COLUMN avatar VARCHAR(100) NULL AFTER full_name";
+        try (Connection connection = Database.getConnection();
+                PreparedStatement check = connection.prepareStatement(checkSql);
+                ResultSet rs = check.executeQuery()) {
+            if (!rs.next()) {
+                try (Statement alter = connection.createStatement()) {
+                    alter.executeUpdate(alterSql);
+                }
+            }
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Could not verify users.avatar column.", ex);
+        }
     }
 
     /**

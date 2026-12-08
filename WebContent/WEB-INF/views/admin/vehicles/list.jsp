@@ -30,7 +30,9 @@
     </a>
     <nav class="ac-nav" aria-label="Administration">
       <a class="ac-nav-item" href="${ctx}/admin/dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      <a class="ac-nav-item" href="${ctx}/admin/analytics"><span class="material-symbols-outlined">bar_chart</span>Analytics</a>
       <a class="ac-nav-item is-active" href="${ctx}/admin/vehicles"><span class="material-symbols-outlined">car_rental</span>Vehicle Registry</a>
+      <a class="ac-nav-item" href="${ctx}/admin/users"><span class="material-symbols-outlined">group</span>Users</a>
     </nav>
   </aside>
 
@@ -43,7 +45,6 @@
           <span class="material-symbols-outlined">add</span>Add vehicle
         </a>
         <div class="user-chip">
-          <span class="avatar" aria-hidden="true"><c:out value="${fn:substring(sessionScope.authenticatedUser.fullName, 0, 1)}" /></span>
           <span class="user-meta">
             <strong><c:out value="${sessionScope.authenticatedUser.fullName}" /></strong>
             <small><c:out value="${sessionScope.authenticatedUser.email}" /></small>

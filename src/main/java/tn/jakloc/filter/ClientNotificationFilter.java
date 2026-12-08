@@ -39,6 +39,7 @@ public class ClientNotificationFilter implements Filter {
                 long unreadCount = items.stream()
                         .filter(i -> "PENDING".equalsIgnoreCase(i.getStatus())
                                   || "CONFIRMED".equalsIgnoreCase(i.getStatus())
+                                  || "REJECTED".equalsIgnoreCase(i.getStatus())
                                   || "CANCELLED".equalsIgnoreCase(i.getStatus()))
                         .count();
 
@@ -57,7 +58,7 @@ public class ClientNotificationFilter implements Filter {
                 FROM bookings b
                 JOIN vehicles v ON v.id = b.vehicle_id
                 WHERE b.user_id = ?
-                  AND b.status IN ('PENDING', 'CONFIRMED', 'ACTIVE', 'CANCELLED')
+                  AND b.status IN ('PENDING', 'CONFIRMED', 'ACTIVE', 'REJECTED', 'CANCELLED')
                 ORDER BY b.created_at DESC, b.id DESC
                 LIMIT 5
                 """;
@@ -79,6 +80,7 @@ public class ClientNotificationFilter implements Filter {
                         case "PENDING" -> "Pending";
                         case "CONFIRMED" -> "Confirmed";
                         case "ACTIVE" -> "Active";
+                        case "REJECTED" -> "Rejected";
                         case "CANCELLED" -> "Cancelled";
                         default -> status;
                     };
@@ -87,6 +89,7 @@ public class ClientNotificationFilter implements Filter {
                         case "PENDING" -> "Awaiting approval · Pickup " + pickupDate;
                         case "CONFIRMED" -> "Approved for " + pickupDate + " (" + location + ")";
                         case "ACTIVE" -> "Rental currently active";
+                        case "REJECTED" -> "Request declined · Booking #" + id;
                         case "CANCELLED" -> "Request cancelled · Booking #" + id;
                         default -> "Booking #" + id + " · " + pickupDate;
                     };

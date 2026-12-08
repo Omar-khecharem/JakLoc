@@ -154,7 +154,14 @@ public class BookingService {
             throw new BookingException("This booking can no longer be cancelled.");
         }
         booking.setStatus(BookingStatus.CANCELLED);
-        return bookingRepository.save(booking);
+        Booking saved = bookingRepository.save(booking);
+        vehicleRepository.findById(booking.getVehicleId()).ifPresent(vehicle -> {
+            if (vehicle.getStatus() == VehicleStatus.RENTED) {
+                vehicle.setStatus(VehicleStatus.AVAILABLE);
+                vehicleRepository.save(vehicle);
+            }
+        });
+        return saved;
     }
 
     public Booking approve(long bookingId) throws BookingException {

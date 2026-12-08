@@ -49,8 +49,10 @@ public final class AppConstants {
     public static final String CLIENT_FAVORITES_PATH = "/client/favorites";
     public static final String CLIENT_PROFILE_PATH = "/client/profile";
     public static final String ADMIN_DASHBOARD_PATH = "/admin/dashboard";
+    public static final String ADMIN_ANALYTICS_PATH = "/admin/analytics";
     public static final String ADMIN_RESERVATION_ACTION_PATH = "/admin/reservations/action";
     public static final String ADMIN_VEHICLES_PATH = "/admin/vehicles";
+    public static final String ADMIN_USERS_PATH = "/admin/users";
 
     /** Demo account created at application startup. Documented in README.md. */
     public static final String DEMO_ADMIN_EMAIL = "admin@jakloc.tn";

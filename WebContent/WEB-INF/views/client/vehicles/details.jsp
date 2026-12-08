@@ -110,49 +110,8 @@
                 </svg>
                 Pickup in <c:out value="${vehicle.location}" />
             </p>
-        </div>
 
-        <aside class="vehicle-detail-availability-card">
-            <p class="eyebrow">Fleet status</p>
-            <span class="availability-pill availability-pill--${vehicle.status.cssClass}">
-                <span class="availability-pill__dot" aria-hidden="true"></span>
-                <c:out value="${vehicle.status.label}" />
-            </span>
-            <h2><c:out value="${vehicle.status.description}" /></h2>
-            <dl class="vehicle-detail-facts">
-                <div>
-                    <dt>Daily rate</dt>
-                    <dd>
-                        <c:choose>
-                            <c:when test="${not empty vehicle.dailyRate}">
-                                TND <fmt:formatNumber value="${vehicle.dailyRate}" minFractionDigits="0"
-                                                      maxFractionDigits="0" />
-                            </c:when>
-                            <c:otherwise>On request</c:otherwise>
-                        </c:choose>
-                    </dd>
-                </div>
-                <div>
-                    <dt>Pickup</dt>
-                    <dd><c:out value="${vehicle.location}" /></dd>
-                </div>
-                <div>
-                    <dt>Vehicle ID</dt>
-                    <dd>#<c:out value="${vehicle.id}" /></dd>
-                </div>
-            </dl>
-        </aside>
-    </section>
-
-    <section aria-labelledby="specifications-title">
-        <div class="client-section-head">
-            <div>
-                <p class="eyebrow">Specifications</p>
-                <h2 id="specifications-title">The details that matter</h2>
-            </div>
-        </div>
-
-        <div class="detail-spec-grid">
+            <div class="detail-spec-grid">
             <article class="detail-spec">
                 <span class="detail-spec__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" focusable="false">
@@ -265,94 +224,38 @@
                 </span>
             </article>
         </div>
-    </section>
-
-    <section class="vehicle-detail-cta">
-        <div class="vehicle-detail-cta__copy">
-            <p class="eyebrow">
-                <c:choose>
-                    <c:when test="${vehicle.available}">Ready when you are</c:when>
-                    <c:otherwise>Next availability</c:otherwise>
-                </c:choose>
-            </p>
-            <h2>
-                <c:choose>
-                    <c:when test="${vehicle.available}">
-                        Take the <c:out value="${vehicle.model}" /> for a drive.
-                    </c:when>
-                    <c:otherwise>
-                        The <c:out value="${vehicle.model}" /> is not bookable right now.
-                    </c:otherwise>
-                </c:choose>
-            </h2>
-            <p>
-                <c:choose>
-                    <c:when test="${vehicle.available}">
-                        Start the booking flow to select your rental dates and confirm the car.
-                    </c:when>
-                    <c:otherwise>
-                        <c:out value="${vehicle.status.description}" />
-                    </c:otherwise>
-                </c:choose>
-            </p>
         </div>
 
-        <div class="vehicle-detail-cta__actions">
-            <div class="vehicle-detail-cta__price">
-                <c:choose>
-                    <c:when test="${not empty vehicle.dailyRate}">
-                        <strong>TND <fmt:formatNumber value="${vehicle.dailyRate}" minFractionDigits="0"
-                                                      maxFractionDigits="0" /></strong>
-                    </c:when>
-                    <c:otherwise><strong>On request</strong></c:otherwise>
-                </c:choose>
-                <span>per day</span>
-            </div>
-            <div class="vehicle-detail-cta__buttons">
-                <c:choose>
-                    <c:when test="${vehicle.available}">
-                        <a class="btn btn-primary"
-                           href="${ctx}/client/bookings?vehicleId=${vehicle.id}">Start booking</a>
-                    </c:when>
-                    <c:otherwise>
-                        <button class="btn btn-primary" type="button" disabled>Currently unavailable</button>
-                    </c:otherwise>
-                </c:choose>
-
-                <form class="vehicle-detail-favorite"
-                      action="${ctx}/client/favorites"
-                      method="post">
-                    <input type="hidden" name="returnTo" value="${fn:escapeXml(favoriteReturnTo)}">
-                    <input type="hidden" name="vehicleId" value="${vehicle.id}">
-                    <c:choose>
-                        <c:when test="${isFavorite}">
-                            <input type="hidden" name="action" value="remove">
-                            <button class="btn btn-ghost" type="submit" aria-pressed="true">
-                                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
-                                          fill="currentColor" stroke="currentColor" stroke-width="1.6"
-                                          stroke-linejoin="round"/>
-                                </svg>
-                                Saved to favorites
-                            </button>
-                        </c:when>
-                        <c:otherwise>
-                            <input type="hidden" name="action" value="add">
-                            <button class="btn btn-ghost" type="submit" aria-pressed="false">
-                                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                    <path d="M12 20s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 10c0 5.65-7 10-7 10Z"
-                                          fill="none" stroke="currentColor" stroke-width="1.6"
-                                          stroke-linejoin="round"/>
-                                </svg>
-                                Save to favorites
-                            </button>
-                        </c:otherwise>
-                    </c:choose>
-                </form>
-
-                <a class="btn btn-ghost" href="${ctx}/client/vehicles">Back to catalogue</a>
-            </div>
-        </div>
+        <aside class="vehicle-detail-availability-card">
+            <p class="eyebrow">Fleet status</p>
+            <span class="availability-pill availability-pill--${vehicle.status.cssClass}">
+                <span class="availability-pill__dot" aria-hidden="true"></span>
+                <c:out value="${vehicle.status.label}" />
+            </span>
+            <h2><c:out value="${vehicle.status.description}" /></h2>
+            <dl class="vehicle-detail-facts">
+                <div>
+                    <dt>Daily rate</dt>
+                    <dd>
+                        <c:choose>
+                            <c:when test="${not empty vehicle.dailyRate}">
+                                TND <fmt:formatNumber value="${vehicle.dailyRate}" minFractionDigits="0"
+                                                      maxFractionDigits="0" />
+                            </c:when>
+                            <c:otherwise>On request</c:otherwise>
+                        </c:choose>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Pickup</dt>
+                    <dd><c:out value="${vehicle.location}" /></dd>
+                </div>
+                <div>
+                    <dt>Vehicle ID</dt>
+                    <dd>#<c:out value="${vehicle.id}" /></dd>
+                </div>
+            </dl>
+        </aside>
     </section>
 </main>
 

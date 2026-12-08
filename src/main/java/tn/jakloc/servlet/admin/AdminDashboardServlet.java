@@ -5,7 +5,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tn.jakloc.dao.AdminAnalyticsDao;
 import tn.jakloc.model.Booking;
 import tn.jakloc.model.BookingStatus;
 import tn.jakloc.service.BookingService;
@@ -36,9 +35,6 @@ public class AdminDashboardServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-    	AdminAnalyticsDao analyticsDao = new AdminAnalyticsDao();
-    	request.setAttribute("analytics", analyticsDao.loadDashboardAnalytics());
-
         String filter = request.getParameter("filter");
         if (filter == null || filter.isBlank()) {
             filter = "all";
@@ -49,6 +45,7 @@ public class AdminDashboardServlet extends HttpServlet {
             case "pending"   -> all.stream().filter(b -> b.getStatus() == BookingStatus.PENDING).toList();
             case "confirmed" -> all.stream().filter(b -> b.getStatus() == BookingStatus.CONFIRMED).toList();
             case "rejected"  -> all.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED).toList();
+            case "cancelled" -> all.stream().filter(b -> b.getStatus() == BookingStatus.CANCELLED).toList();
             default          -> all;
         };
 
@@ -56,6 +53,7 @@ public class AdminDashboardServlet extends HttpServlet {
         stats.put("pending",   all.stream().filter(b -> b.getStatus() == BookingStatus.PENDING).count());
         stats.put("confirmed", all.stream().filter(b -> b.getStatus() == BookingStatus.CONFIRMED).count());
         stats.put("rejected",  all.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED).count());
+        stats.put("cancelled", all.stream().filter(b -> b.getStatus() == BookingStatus.CANCELLED).count());
         stats.put("total",     (long) all.size());
 
         request.setAttribute("bookings", filtered);

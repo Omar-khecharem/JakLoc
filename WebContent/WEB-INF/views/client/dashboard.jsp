@@ -141,49 +141,6 @@
             </a>
         </div>
     </section>
-
-    <section class="cards">
-        <article class="info-card">
-            <p class="eyebrow">Account summary</p>
-            <h2>Signed-in details</h2>
-            <dl class="account-list">
-                <div>
-                    <dt>Full name</dt>
-                    <dd><c:out value="${sessionScope.authenticatedUser.fullName}" /></dd>
-                </div>
-                <div>
-                    <dt>Email</dt>
-                    <dd><c:out value="${sessionScope.authenticatedUser.email}" /></dd>
-                </div>
-                <div>
-                    <dt>Phone</dt>
-                    <dd><c:out value="${sessionScope.authenticatedUser.phone}" /></dd>
-                </div>
-                <div>
-                    <dt>Member since</dt>
-                    <dd>
-                        <c:choose>
-                            <c:when test="${not empty sessionScope.authenticatedUser.createdAt}">
-                                <c:out value="${fn:substring(sessionScope.authenticatedUser.createdAt, 0, 10)}" />
-                            </c:when>
-                            <c:otherwise>&mdash;</c:otherwise>
-                        </c:choose>
-                    </dd>
-                </div>
-            </dl>
-            <a class="btn btn-ghost btn-sm" href="${ctx}/client/profile">Open profile</a>
-        </article>
-
-        <article class="info-card info-card--accent">
-            <p class="eyebrow">Ready to go?</p>
-            <h2>Pick a car, set the pace</h2>
-            <p>
-                Compare categories, gearboxes and daily rates in the catalogue.
-                Your next reservation starts with the right vehicle.
-            </p>
-            <a class="btn btn-primary btn-sm" href="${ctx}/client/vehicles">Explore the fleet</a>
-        </article>
-    </section>
 </main>
 
 <%@ include file="/WEB-INF/views/client/includes/footer.jspf" %>

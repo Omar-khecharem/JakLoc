@@ -81,4 +81,9 @@ public class InMemoryUserRepository implements UserRepository {
             return user;
         });
     }
+
+    @Override
+    public void delete(long id) {
+        usersById.remove(id);
+    }
 }

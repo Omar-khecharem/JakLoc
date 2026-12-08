@@ -188,4 +188,16 @@ public class JdbcUserRepository implements UserRepository {
             throw new RuntimeException("Failed to update user avatar", e);
         }
     }
+
+    @Override
+    public void delete(long id) {
+        String sql = "DELETE FROM users WHERE id = ?";
+        try (Connection conn = Database.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setLong(1, id);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not delete user.", e);
+        }
+    }
 }

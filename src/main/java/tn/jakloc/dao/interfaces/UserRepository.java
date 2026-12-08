@@ -30,4 +30,6 @@ public interface UserRepository {
      * @throws DuplicateEmailException when another account uses the same email
      */
     User save(User user) throws DuplicateEmailException;
+
+    void delete(long id);
 }

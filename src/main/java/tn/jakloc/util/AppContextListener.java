@@ -12,6 +12,11 @@ import tn.jakloc.dao.JdbcBookingRepository;
 import tn.jakloc.dao.JdbcFavoriteRepository;
 import tn.jakloc.dao.JdbcUserRepository;
 import tn.jakloc.dao.JdbcVehicleRepository;
+import tn.jakloc.dao.JpaBookingRepository;
+import tn.jakloc.dao.JpaFavoriteRepository;
+import tn.jakloc.dao.JpaUserRepository;
+import tn.jakloc.dao.JpaUtil;
+import tn.jakloc.dao.JpaVehicleRepository;
 import tn.jakloc.dao.VehicleSeeder;
 import tn.jakloc.dao.interfaces.BookingRepository;
 import tn.jakloc.dao.interfaces.FavoriteRepository;
@@ -53,15 +58,24 @@ public class AppContextListener implements ServletContextListener {
         UserRepository userRepository;
         VehicleRepository vehicleRepository;
         boolean persistent = true;
+        boolean jpaActive = false;
 
         try {
             ensureUserAvatarColumn();
-            userRepository = new JdbcUserRepository();
-            vehicleRepository = new JdbcVehicleRepository();
+            if (JpaUtil.init()) {
+                userRepository = new JpaUserRepository();
+                vehicleRepository = new JpaVehicleRepository();
+                jpaActive = true;
+            } else {
+                userRepository = new JdbcUserRepository();
+                vehicleRepository = new JdbcVehicleRepository();
+            }
             // Touch both tables so a missing database or schema triggers the fallback.
             userRepository.findAll();
             vehicleRepository.findAll();
         } catch (RuntimeException ex) {
+            JpaUtil.close();
+            jpaActive = false;
             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
             event.getServletContext().log(
                     "MySQL is not available, JakLoc will use in-memory storage for this run. "
@@ -77,7 +91,7 @@ public class AppContextListener implements ServletContextListener {
         BookingRepository bookingRepository;
         if (persistent) {
             try {
-                bookingRepository = new JdbcBookingRepository();
+                bookingRepository = jpaActive ? new JpaBookingRepository() : new JdbcBookingRepository();
                 // Touch the bookings table so a missing schema is reported clearly.
                 bookingRepository.findByUserId(0L);
             } catch (RuntimeException ex) {
@@ -96,7 +110,7 @@ public class AppContextListener implements ServletContextListener {
         FavoriteRepository favoriteRepository;
         if (persistent) {
             try {
-                favoriteRepository = new JdbcFavoriteRepository();
+                favoriteRepository = jpaActive ? new JpaFavoriteRepository() : new JdbcFavoriteRepository();
                 // Touch the favorites table so a missing schema is reported clearly.
                 favoriteRepository.findByUserId(0L);
             } catch (RuntimeException ex) {
@@ -122,14 +136,16 @@ public class AppContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(AppConstants.BOOKING_SERVICE, bookingService);
         event.getServletContext().setAttribute(AppConstants.FAVORITE_REPOSITORY, favoriteRepository);
         event.getServletContext().setAttribute(AppConstants.FAVORITE_SERVICE, favoriteService);
-        event.getServletContext().log(persistent
-                ? "JakLoc started: MySQL persistence is active."
-                : "JakLoc started: in-memory storage is active.");
+        event.getServletContext().log(jpaActive
+                ? "JakLoc started: JPA (MySQL) persistence is active."
+                : persistent
+                        ? "JakLoc started: JDBC (MySQL) persistence is active."
+                        : "JakLoc started: in-memory storage is active.");
     }
 
     @Override
     public void contextDestroyed(ServletContextEvent event) {
-        // Nothing to release: connections are opened per operation.
+        JpaUtil.close();
     }
 
     private void ensureUserAvatarColumn() {

@@ -1,18 +1,26 @@
 package tn.jakloc.model;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-/**
- * Link between a client and a saved vehicle. A user can save a vehicle once.
- */
+@Entity
+@Table(name = "favorites")
 public class Favorite implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(name = "user_id", nullable = false)
     private long userId;
+
+    @Column(name = "vehicle_id", nullable = false)
     private long vehicleId;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     public Favorite() {

@@ -1,28 +1,67 @@
 package tn.jakloc.model;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "vehicles")
 public class Vehicle implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(nullable = false, length = 60)
     private String brand;
+
+    @Column(nullable = false, length = 80)
     private String model;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private VehicleCategory category;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private Transmission transmission;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fuel_type", nullable = false, length = 20)
     private FuelType fuelType;
+
+    @Column(name = "model_year", nullable = false)
     private int year;
+
+    @Column(nullable = false)
     private int seats;
+
+    @Column(nullable = false)
     private int doors;
+
+    @Column(name = "daily_rate", nullable = false, precision = 10, scale = 2)
     private BigDecimal dailyRate;
+
+    @Column(nullable = false)
     private int mileage;
+
+    @Column(nullable = false, length = 120)
     private String location;
+
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl;
+
+    @Column(length = 500)
     private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private VehicleStatus status;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     public Vehicle() {

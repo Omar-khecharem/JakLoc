@@ -1,20 +1,39 @@
 package tn.jakloc.model;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-// Shared user entity; kept in the session, so it must be serializable.
+@Entity
+@Table(name = "users")
 public class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(name = "full_name", nullable = false, length = 80)
     private String fullName;
+
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
+
+    @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
+
+    @Column(nullable = false, length = 20)
     private String phone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private Role role;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "avatar", length = 100)
     private String avatarFilename;
 
     public User() {

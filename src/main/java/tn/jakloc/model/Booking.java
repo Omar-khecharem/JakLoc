@@ -1,5 +1,6 @@
 package tn.jakloc.model;
 
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -8,12 +9,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
-/**
- * A client reservation for one vehicle over a rental period.
- *
- * <p>{@code vehicle} is a display-only reference filled by the service; only
- * {@code vehicleId} is persisted.</p>
- */
+@Entity
+@Table(name = "bookings")
 public class Booking implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -21,18 +18,45 @@ public class Booking implements Serializable {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
+
+    @Column(name = "user_id", nullable = false)
     private long userId;
+
+    @Column(name = "vehicle_id", nullable = false)
     private long vehicleId;
+
+    @Transient
     private Vehicle vehicle;
+
+    @Transient
     private String clientName;
+
+    @Transient
     private String clientEmail;
+
+    @Column(name = "pickup_date", nullable = false)
     private LocalDate pickupDate;
+
+    @Column(name = "return_date", nullable = false)
     private LocalDate returnDate;
+
+    @Column(name = "daily_rate", nullable = false, precision = 10, scale = 2)
     private BigDecimal dailyRate;
+
+    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
+
+    @Column(name = "pickup_location", nullable = false, length = 120)
     private String pickupLocation;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private BookingStatus status;
+
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
     private String clientAvatarFilename;
 
